@@ -15,13 +15,14 @@ import {
 import { useToast } from '@/hooks/use-toast';
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
+// Upper bounds keep a pasted wall of text out of the email/WhatsApp payload
 const bookingSchema = z.object({
-  name:       z.string().min(2, 'Name must be at least 2 characters'),
-  email:      z.string().email('Please enter a valid email'),
+  name:       z.string().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
+  email:      z.string().email('Please enter a valid email').max(254, 'Email is too long'),
   country:    z.string().min(1, 'Please select your country'),
   passengers: z.number().min(1, 'At least 1 passenger required').max(20, 'Maximum 20 passengers'),
-  message:    z.string().optional(),
-  promoCode:  z.string().optional(),
+  message:    z.string().max(2000, 'Message must be under 2000 characters').optional(),
+  promoCode:  z.string().max(40, 'Promo code is too long').optional(),
 });
 type BookingFormData = z.infer<typeof bookingSchema>;
 
@@ -426,7 +427,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
       })();
 
       const promoLine = appliedPromo
-        ? `%0A🎟️ *Promo:* ${appliedPromo.code} — ${appliedPromo.discount}% off`
+        ? `🎟️ *Promo:* ${appliedPromo.code} — ${appliedPromo.discount}% off`
         : '';
 
       const msg = [
@@ -452,9 +453,13 @@ const BookingForm: React.FC<BookingFormProps> = ({
         ``,
         `*💬 Message:*`,
         data.message?.trim() || 'No special requests',
-      ].join('%0A');
+      ].join('\n');
 
-      window.open(`https://wa.me/447460511586?text=${msg}`, '_blank');
+      // Encode the whole message: raw user input (name/email/message) must not
+      // be spliced into the query string, or characters like & and # truncate
+      // the text and inject extra query parameters.
+      const waUrl = `https://wa.me/447460511586?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
       setIsSubmitted(true);
       toast({ title: 'Opening WhatsApp', description: 'Complete your booking via WhatsApp.' });
       reset(); setAppliedPromo(null); setSelectedVehicle('wagon-r'); setSelectedHotel('budget');

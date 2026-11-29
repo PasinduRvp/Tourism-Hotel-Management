@@ -45,16 +45,28 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      const whatsappMessage = `*📞 Contact Request - Ceylon Holiday Trip*%0A%0A*Name:* ${
-        formData.name
-      }%0A*Email:* ${formData.email}%0A*Phone:* ${
-        formData.phone || "Not provided"
-      }%0A*Subject:* ${formData.subject}%0A%0A*Message:*%0A${
-        formData.message
-      }%0A%0A*Submitted via Website*`;
-      const whatsappLink = `https://wa.me/447460511586?text=${whatsappMessage}`;
+      const whatsappMessage = [
+        "*📞 Contact Request - Ceylon Holiday Trip*",
+        "",
+        `*Name:* ${formData.name}`,
+        `*Email:* ${formData.email}`,
+        `*Phone:* ${formData.phone || "Not provided"}`,
+        `*Subject:* ${formData.subject}`,
+        "",
+        "*Message:*",
+        formData.message,
+        "",
+        "*Submitted via Website*",
+      ].join("\n");
 
-      window.open(whatsappLink, "_blank");
+      // Encode the whole message: raw user input must not be spliced into the
+      // query string, or characters like & and # truncate the text and inject
+      // extra query parameters.
+      const whatsappLink = `https://wa.me/447460511586?text=${encodeURIComponent(
+        whatsappMessage
+      )}`;
+
+      window.open(whatsappLink, "_blank", "noopener,noreferrer");
 
       // Reset form after successful WhatsApp opening
       setFormData({
@@ -196,7 +208,8 @@ const Contact = () => {
                         item.link ? "hover:bg-amber-50 cursor-pointer" : "bg-gradient-to-br from-white to-amber-50"
                       }`}
                       onClick={() =>
-                        item.link && window.open(item.link, "_blank")
+                        item.link &&
+                        window.open(item.link, "_blank", "noopener,noreferrer")
                       }
                     >
                       <div className="w-12 h-12 bg-gradient-to-br from-[#d4af37] to-[#e53e3e] rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
@@ -429,7 +442,8 @@ const Contact = () => {
                     onClick={() =>
                       window.open(
                         "https://maps.google.com/?q=123+Galle+Road,+Colombo+03,+Sri+Lanka",
-                        "_blank"
+                        "_blank",
+                        "noopener,noreferrer"
                       )
                     }
                   >

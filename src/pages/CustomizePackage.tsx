@@ -317,8 +317,7 @@ Please check the customer's email for follow-up.`;
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}?text=${encodedMessage}`;
 
-    console.log("📱 Opening WhatsApp...");
-    window.open(whatsappUrl, "_blank");
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleEmailSubmit = async (data: any) => {
