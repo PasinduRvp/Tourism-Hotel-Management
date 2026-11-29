@@ -309,8 +309,8 @@ const About = () => {
                   <div className="flex items-center justify-center space-x-4 text-sm text-gray-600">
                     <div className="flex items-center">
                       <Phone className="w-4 h-4 mr-1 text-[#e53e3e]" />
-                      <a href="tel:+94760400525" className="hover:text-[#e53e3e] transition-colors">
-                        +94 71 123 4567
+                      <a href="tel:+447735251491" className="hover:text-[#e53e3e] transition-colors">
+                        +44 7735 251491
                       </a>
                     </div>
                     <div className="flex items-center">
