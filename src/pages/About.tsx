@@ -270,14 +270,14 @@ const About = () => {
                   <div className="flex flex-col gap-6 items-center text-center">
                     <div className="flex-shrink-0">
                       <img 
-                        src="/mr.nandakumara.jpeg" 
+                        src="/sanjeewa.jpeg" 
                         alt="Customer Relations Manager"
                         className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
                       />
                     </div>
                     <div className="flex-1">
                       <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                        Mr. Nanda Kumara Sandagiri
+                        Mr. Sanjeewa
                       </h3>
                       <p className="text-[#e53e3e] font-medium mb-3">UK Operations Manager</p>
                       <div className="flex items-center justify-center mb-3">
@@ -289,7 +289,7 @@ const About = () => {
                         <span className="text-sm text-gray-600 ml-2">5.0 Rating</span>
                       </div>
                       <p className="text-gray-600 mb-4 text-sm leading-relaxed">
-                        With excellent communication skills and a naturally warm, inviting approach, Mr. Nanda Kumara Sandagiri 
+                        With excellent communication skills and a naturally warm, inviting approach, Mr. Sanjeewa 
                         makes every client feel valued from their very first inquiry. He takes the time to 
                         understand each person’s preferences and designs tailor-made itineraries that truly delight and 
                         exceed expectations.
