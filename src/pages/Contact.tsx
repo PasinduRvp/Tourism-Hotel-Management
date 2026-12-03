@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "../components/ui/card";
 import { Button } from "../components/ui/button";
+import { useSeo } from "../hooks/use-seo";
 import {
   Mail,
   Phone,
@@ -19,6 +20,13 @@ import {
 } from "lucide-react";
 
 const Contact = () => {
+  useSeo({
+    title: 'Contact Ceylon Holiday Trip | Sri Lanka Tour Enquiries',
+    description:
+      'Get in touch about a Sri Lanka tour. Call or WhatsApp +44 7460 511586, or send your trip details and we will reply with a tailored quote.',
+    path: '/contact',
+  });
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",

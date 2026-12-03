@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useSeo } from "../hooks/use-seo";
 
 // Diagonal Slider Component
 const DiagonalSlider = ({ images, onCardClick }) => {
@@ -69,6 +70,13 @@ const DiagonalSlider = ({ images, onCardClick }) => {
 };
 
 const Gallery = () => {
+  useSeo({
+    title: 'Sri Lanka Tour Photo Gallery | Ceylon Holiday Trip',
+    description:
+      'Photographs from our tours across Sri Lanka: ancient cities and temples, hill country tea estates, wildlife safaris and the southern coast.',
+    path: '/gallery',
+  });
+
   const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState("all");

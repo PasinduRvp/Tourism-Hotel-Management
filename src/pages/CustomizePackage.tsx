@@ -16,6 +16,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useSeo } from "../hooks/use-seo";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
@@ -65,6 +66,13 @@ const WHATSAPP_CONFIG = {
 emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
 
 const CustomizePackage = () => {
+  useSeo({
+    title: 'Build a Custom Sri Lanka Tour | Ceylon Holiday Trip',
+    description:
+      'Tell us your dates, interests and budget and we will build a tailor-made Sri Lanka itinerary with a private driver-guide. Free, no-obligation quote.',
+    path: '/customize-package',
+  });
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submissionMethod, setSubmissionMethod] = useState<

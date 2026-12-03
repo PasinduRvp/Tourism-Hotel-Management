@@ -6,6 +6,22 @@ import BookingForm from '../components/BookingForm';
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { MapPin, Calendar, Users } from 'lucide-react';
 import { useStickyCta } from '../hooks/use-sticky-cta';
+import { useSeo } from '../hooks/use-seo';
+
+const TRIP_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: 'Complete Sri Lanka - 14 Day Tour',
+  description:
+    'A fourteen day private tour of Sri Lanka covering eight cities, from the Cultural Triangle and hill country tea estates to wildlife safari and the southern beaches.',
+  touristType: ['Cultural tourism', 'Wildlife tourism', 'Beach tourism'],
+  provider: {
+    '@type': 'TravelAgency',
+    name: 'Ceylon Holiday Trip',
+    url: 'https://www.ceylonholidaytrip.com',
+    telephone: '+447460511586',
+  },
+};
 
 const DAYS = 14;
 const vehicleTiers = [
@@ -18,6 +34,14 @@ const Package14Days = () => {
   const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const { anchorRef, showSticky } = useStickyCta<HTMLButtonElement>();
+
+  useSeo({
+    title: '14 Day Sri Lanka Tour: Complete Island Itinerary | Ceylon Holiday Trip',
+    description:
+      'Two weeks across 8 cities covering the Cultural Triangle, hill country tea estates, wildlife safari and the south coast, with a private driver-guide throughout.',
+    path: '/packages/14-days',
+    jsonLd: TRIP_SCHEMA,
+  });
 
   const openBooking = () => setBookingOpen(true);
 

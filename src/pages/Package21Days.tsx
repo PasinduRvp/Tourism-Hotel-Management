@@ -6,6 +6,22 @@ import BookingForm from '../components/BookingForm';
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { MapPin, Calendar, Users } from 'lucide-react';
 import { useStickyCta } from '../hooks/use-sticky-cta';
+import { useSeo } from '../hooks/use-seo';
+
+const TRIP_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: 'Ultimate Sri Lanka - 21 Day Grand Tour',
+  description:
+    'A twenty-one day private tour covering nine cities, the most complete Sri Lanka itinerary we run, from ancient cities and tea country to wildlife, whale watching and the coast.',
+  touristType: ['Cultural tourism', 'Wildlife tourism', 'Beach tourism', 'Adventure tourism'],
+  provider: {
+    '@type': 'TravelAgency',
+    name: 'Ceylon Holiday Trip',
+    url: 'https://www.ceylonholidaytrip.com',
+    telephone: '+447460511586',
+  },
+};
 
 const DAYS = 21;
 const vehicleTiers = [
@@ -18,6 +34,14 @@ const Package21Days = () => {
   const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const { anchorRef, showSticky } = useStickyCta<HTMLButtonElement>();
+
+  useSeo({
+    title: '21 Day Sri Lanka Tour: Ultimate Grand Itinerary | Ceylon Holiday Trip',
+    description:
+      'Three weeks and 9 cities: our most complete Sri Lanka itinerary, from ancient cities and tea country to wildlife safari, whale watching and the east coast.',
+    path: '/packages/21-days',
+    jsonLd: TRIP_SCHEMA,
+  });
 
   const openBooking = () => setBookingOpen(true);
 

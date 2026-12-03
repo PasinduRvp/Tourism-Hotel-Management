@@ -64,13 +64,13 @@ const Header = () => {
               className="w-12 h-12 object-contain group-hover:scale-105 transition-transform"
             />
             <div>
-              <h1
-                className={`text-xl font-bold transition-colors ${
+              <span
+                className={`block text-xl font-bold transition-colors ${
                   isScrolled ? "text-gray-900" : "text-white"
                 }`}
               >
                 CEYLON HOLIDAY TRIP
-              </h1>
+              </span>
               <p
                 className={`text-xs font-medium transition-colors ${
                   isScrolled ? "text-gray-600" : "text-white/90"

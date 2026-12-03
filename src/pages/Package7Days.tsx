@@ -6,6 +6,22 @@ import BookingForm from "../components/BookingForm";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { MapPin, Calendar, Users } from "lucide-react";
 import { useStickyCta } from "../hooks/use-sticky-cta";
+import { useSeo } from "../hooks/use-seo";
+
+const TRIP_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "TouristTrip",
+  name: "Cultural Triangle - 7 Day Sri Lanka Tour",
+  description:
+    "A seven day private tour of Sri Lanka's Cultural Triangle, covering five cities including Sigiriya, Dambulla and Kandy, with a dedicated driver-guide throughout.",
+  touristType: ["Cultural tourism", "Heritage tourism"],
+  provider: {
+    "@type": "TravelAgency",
+    name: "Ceylon Holiday Trip",
+    url: "https://www.ceylonholidaytrip.com",
+    telephone: "+447460511586",
+  },
+};
 
 const DAYS = 7;
 const vehicleTiers = [
@@ -18,6 +34,14 @@ const Package7Days = () => {
   const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const { anchorRef, showSticky } = useStickyCta<HTMLButtonElement>();
+
+  useSeo({
+    title: "7 Day Sri Lanka Tour: Cultural Triangle | Ceylon Holiday Trip",
+    description:
+      "A 7 day Cultural Triangle tour across 5 cities including Sigiriya, Dambulla and Kandy. Private driver-guide, flexible itinerary and hotels from budget to luxury.",
+    path: "/packages/7-days",
+    jsonLd: TRIP_SCHEMA,
+  });
 
   const openBooking = () => setBookingOpen(true);
 

@@ -4,6 +4,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { Calendar, MapPin, Star, ArrowRight, Search, Clock, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useSeo } from '../hooks/use-seo';
 
 const vehicleTiers = [
   { label: "Hatchback", rate: 70, emoji: "🚗" },
@@ -17,6 +18,13 @@ const Packages = () => {
   // Single source of truth for where a package card / its button leads
   const packageRoute = (id: string) =>
     id === 'customize' ? '/customize-package' : `/packages/${id}`;
+  useSeo({
+    title: 'Sri Lanka Tour Packages | 7, 14 & 21 Day Itineraries',
+    description:
+      'Compare our 7, 14 and 21 day Sri Lanka tour packages. Private driver-guide, hand-picked hotels and flexible itineraries across the Cultural Triangle, hill country and south coast.',
+    path: '/packages',
+  });
+
   const [filter, setFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);

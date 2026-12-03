@@ -3,11 +3,19 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Award, Heart, Users, Globe, Star, Phone, Mail } from 'lucide-react';
+import { useSeo } from '../hooks/use-seo';
 
 // Stable keys for the five-star rating rows
 const RATING_STARS = ['star-1', 'star-2', 'star-3', 'star-4', 'star-5'];
 
 const About = () => {
+  useSeo({
+    title: 'About Ceylon Holiday Trip | Sri Lanka Tour Operator',
+    description:
+      'Meet the team behind Ceylon Holiday Trip, a Sri Lanka tour operator running tailor-made private tours with experienced local driver-guides.',
+    path: '/about',
+  });
+
   return (
     <div className="min-h-screen">
       <Header />
