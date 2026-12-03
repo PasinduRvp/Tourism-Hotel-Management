@@ -9,10 +9,10 @@ import {
 } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { useSeo } from "../hooks/use-seo";
+import { useToast } from "@/hooks/use-toast";
 import {
   Mail,
   Phone,
-  MapPin,
   Clock,
   MessageCircle,
   User,
@@ -26,6 +26,8 @@ const Contact = () => {
       'Get in touch about a Sri Lanka tour. Call or WhatsApp +44 7460 511586, or send your trip details and we will reply with a tailored quote.',
     path: '/contact',
   });
+
+  const { toast } = useToast();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -88,6 +90,12 @@ const Contact = () => {
       setIsSubmitted(true);
     } catch (error) {
       console.error("WhatsApp submission error:", error);
+      toast({
+        title: "We couldn't open WhatsApp",
+        description:
+          "Please message us directly on +44 7460 511586, or email ceylonholidaytrip@gmail.com.",
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -107,13 +115,6 @@ const Contact = () => {
       details: "ceylonholiday.com",
       description: "Send us your query anytime!",
       link: "mailto:ceylonholidaytrip@gmail.com",
-    },
-    {
-      icon: MapPin,
-      title: "Address",
-      details: "123 Galle Road, Colombo 03",
-      description: "Sri Lanka",
-      link: "https://maps.google.com/?q=123+Galle+Road,+Colombo+03,+Sri+Lanka",
     },
     {
       icon: Clock,
@@ -421,47 +422,6 @@ const Contact = () => {
           </div>
         </section>
 
-        {/* Map Section */}
-        <section className="py-20 bg-gradient-to-br from-amber-50 to-orange-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                Visit Our Office
-              </h2>
-              <p className="text-gray-900 max-w-2xl mx-auto">
-                Located in the heart of Colombo, our office is easily accessible
-                and we'd love to meet you in person.
-              </p>
-            </div>
-
-            <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl hover:shadow-3xl overflow-hidden border border-amber-200 transition-all duration-300">
-              <div className="h-96 bg-gradient-to-br from-[#d4af37]/20 to-[#e53e3e]/20 flex items-center justify-center">
-                <div className="text-center">
-                  <MapPin className="w-16 h-16 text-[#e53e3e] mx-auto mb-4" />
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                    Our Location
-                  </h3>
-                  <p className="text-gray-600 mb-2">
-                    123 Galle Road, Colombo 03
-                  </p>
-                  <p className="text-gray-600">Sri Lanka</p>
-                  <Button
-                    className="mt-4 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] hover:from-[#e53e3e] hover:to-[#d4af37] text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                    onClick={() =>
-                      window.open(
-                        "https://maps.google.com/?q=123+Galle+Road,+Colombo+03,+Sri+Lanka",
-                        "_blank",
-                        "noopener,noreferrer"
-                      )
-                    }
-                  >
-                    Get Directions
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
       <Footer />
 

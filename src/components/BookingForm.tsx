@@ -387,15 +387,16 @@ const BookingForm: React.FC<BookingFormProps> = ({
       setIsSubmitted(true);
       toast({ title: 'Booking Submitted!', description: "Confirmation sent. We'll contact you within 24 hours." });
       reset(); setAppliedPromo(null); setSelectedVehicle('wagon-r'); setSelectedHotel('budget');
-    } catch (err: any) {
+    } catch (err) {
+      // Full detail goes to the console for debugging; the visitor gets a plain
+      // message and a route that still works.
       console.error('EmailJS Error:', err);
-      let msg = 'Failed to send email. Please try WhatsApp instead.';
-      if (err?.status) {
-        msg = `Email error (${err.status}): ${err?.text || 'Unknown error'}`;
-      } else if (err?.message) {
-        msg = `Email error: ${err.message}`;
-      }
-      toast({ title: 'Email Error', description: msg, variant: 'destructive' });
+      toast({
+        title: "We couldn't send your booking",
+        description:
+          'Something went wrong at our end. Please use the WhatsApp button instead, or email ceylonholidaytrip@gmail.com and we will reply shortly.',
+        variant: 'destructive',
+      });
     } finally { setIsSubmitting(false); }
   };
 
