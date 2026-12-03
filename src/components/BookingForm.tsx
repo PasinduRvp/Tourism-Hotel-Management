@@ -44,9 +44,9 @@ type VehicleId = typeof VEHICLE_TIERS[number]['id'];
 
 // ─── Hotel tiers ──────────────────────────────────────────────────────────────
 const HOTEL_TIERS = [
-  { id: 'budget',    label: 'Budget',    emoji: '🏠', rate: 35,  description: 'Budget Hotels & Guesthouses' },
-  { id: 'mid-range', label: 'Mid-range', emoji: '🏨', rate: 60,  description: 'Comfortable Mid-range Hotels' },
-  { id: 'luxury',    label: 'Luxury',    emoji: '🏰', rate: 100, description: 'Luxury Resorts & Villas' },
+  { id: 'budget',    label: 'Budget',    emoji: '🏠', rate: 60,  description: 'Budget Hotels & Guesthouses' },
+  { id: 'mid-range', label: 'Mid-range', emoji: '🏨', rate: 100, description: 'Comfortable Mid-range Hotels' },
+  { id: 'luxury',    label: 'Luxury',    emoji: '🏰', rate: 125, description: 'Luxury Resorts & Villas' },
 ] as const;
 
 type HotelId = typeof HOTEL_TIERS[number]['id'];
@@ -133,10 +133,10 @@ const PROMO_CODES = {
 
 // ─── EmailJS ──────────────────────────────────────────────────────────────────
 const EMAILJS_CONFIG = {
-  SERVICE_ID:            'service_slq5dbm',
-  BOOKING_TEMPLATE_ID:   'template_k82rtr2',
-  AUTO_REPLY_TEMPLATE_ID:'template_m9bwcdl',
-  PUBLIC_KEY:            'wRx4YOQ1VVqvhlAKt',
+  SERVICE_ID:            import.meta.env.VITE_EMAILJS_SERVICE_ID,
+  BOOKING_TEMPLATE_ID:   import.meta.env.VITE_EMAILJS_BOOKING_TEMPLATE_ID,
+  AUTO_REPLY_TEMPLATE_ID:import.meta.env.VITE_EMAILJS_AUTO_REPLY_TEMPLATE_ID,
+  PUBLIC_KEY:            import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
 };
 emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
 

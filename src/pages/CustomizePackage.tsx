@@ -47,11 +47,12 @@ const customizationSchema = z.object({
 });
 
 // EmailJS Configuration
+// Uses its own EmailJS service, separate from the package booking form
 const EMAILJS_CONFIG = {
-  SERVICE_ID: "service_zo4a4xr",
-  BOOKING_TEMPLATE_ID: "template_k82rtr2",
-  AUTO_REPLY_TEMPLATE_ID: "template_m9bwcdl",
-  PUBLIC_KEY: "wRx4YOQ1VVqvhlAKt",
+  SERVICE_ID: import.meta.env.VITE_EMAILJS_CUSTOMIZE_SERVICE_ID,
+  BOOKING_TEMPLATE_ID: import.meta.env.VITE_EMAILJS_BOOKING_TEMPLATE_ID,
+  AUTO_REPLY_TEMPLATE_ID: import.meta.env.VITE_EMAILJS_AUTO_REPLY_TEMPLATE_ID,
+  PUBLIC_KEY: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
 };
 
 // WhatsApp Configuration
