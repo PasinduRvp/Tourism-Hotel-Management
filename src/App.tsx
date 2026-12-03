@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,17 +6,26 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import Home from "./pages/Home";
-import Packages from "./pages/Packages";
-import Package7Days from "./pages/Package7Days";
-import Package14Days from "./pages/Package14Days";
-import Package21Days from "./pages/Package21Days";
-import Gallery from "./pages/Gallery";
-import About from "./pages/About";
-import CustomizePackage from "./pages/CustomizePackage";
-import NotFound from "./pages/NotFound";
-import Contact from "./pages/Contact";
+
+// Home stays eager so the landing page has no loading flash; every other route
+// is fetched on demand to keep the initial bundle small on mobile.
+const Packages = lazy(() => import("./pages/Packages"));
+const Package7Days = lazy(() => import("./pages/Package7Days"));
+const Package14Days = lazy(() => import("./pages/Package14Days"));
+const Package21Days = lazy(() => import("./pages/Package21Days"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const CustomizePackage = lazy(() => import("./pages/CustomizePackage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
+
+const PageFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-amber-50">
+    <div className="h-10 w-10 rounded-full border-4 border-amber-200 border-t-[#e53e3e] animate-spin" />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -24,19 +34,21 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/packages" element={<Packages />} />
-          <Route path="/packages/7-days" element={<Package7Days />} />
-          <Route path="/packages/14-days" element={<Package14Days />} />
-          <Route path="/packages/21-days" element={<Package21Days />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact/>}/>
-          <Route path="/customize-package" element={<CustomizePackage />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/packages" element={<Packages />} />
+            <Route path="/packages/7-days" element={<Package7Days />} />
+            <Route path="/packages/14-days" element={<Package14Days />} />
+            <Route path="/packages/21-days" element={<Package21Days />} />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/customize-package" element={<CustomizePackage />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
