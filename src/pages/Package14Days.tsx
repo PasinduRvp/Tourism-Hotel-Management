@@ -5,6 +5,7 @@ import DayItinerary from '../components/DayItinerary';
 import BookingForm from '../components/BookingForm';
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { MapPin, Calendar, Users } from 'lucide-react';
+import { useStickyCta } from '../hooks/use-sticky-cta';
 
 const DAYS = 14;
 const vehicleTiers = [
@@ -16,6 +17,7 @@ const vehicleTiers = [
 const Package14Days = () => {
   const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const { anchorRef, showSticky } = useStickyCta<HTMLButtonElement>();
 
   const openBooking = () => setBookingOpen(true);
 
@@ -209,6 +211,7 @@ const Package14Days = () => {
                 </div>
 
                 <button
+                  ref={anchorRef}
                   onClick={openBooking}
                   className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
                 >
@@ -260,7 +263,11 @@ const Package14Days = () => {
       </Dialog>
 
       {/* Sticky mobile booking bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+      <div
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] transition-transform duration-300 ${
+          showSticky ? 'translate-y-0' : 'translate-y-full'
+        }`}
+      >
         <button
           onClick={openBooking}
           className="w-full py-3 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
