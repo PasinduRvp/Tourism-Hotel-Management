@@ -19,7 +19,7 @@ const About = () => {
   return (
     <div className="min-h-screen">
       <Header />
-      <main className="pt-20">
+      <main id="main" className="pt-20">
         {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
           <div className="container mx-auto px-4">
@@ -59,7 +59,7 @@ const About = () => {
               {/* Simple Floating Image */}
               <div className="flex justify-center">
                 <div className="animate-float">
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     src="/sl.png"
                     alt="Sri Lankan landscape"
                     className="rounded-2xl shadow-2xl border-4 border-[#d4af37]/20"
@@ -160,7 +160,7 @@ const About = () => {
                 <div className="p-8">
                   <div className="flex flex-col gap-6 items-center text-center">
                     <div className="flex-shrink-0">
-                      <img 
+                      <img loading="lazy" decoding="async" 
                         src="/sp.jpeg"
                         alt="Founder"
                         className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
@@ -218,7 +218,7 @@ const About = () => {
                 <div className="p-8">
                   <div className="flex flex-col gap-6 items-center text-center">
                     <div className="flex-shrink-0">
-                      <img 
+                      <img loading="lazy" decoding="async" 
                         src="/mr_wimukthi.jpg"
                         alt="Sri Lanka Operations Manager"
                         className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
@@ -277,7 +277,7 @@ const About = () => {
                 <div className="p-8">
                   <div className="flex flex-col gap-6 items-center text-center">
                     <div className="flex-shrink-0">
-                      <img 
+                      <img loading="lazy" decoding="async" 
                         src="/sanjeewa.jpeg" 
                         alt="Customer Relations Manager"
                         className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"

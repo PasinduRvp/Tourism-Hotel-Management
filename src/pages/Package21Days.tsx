@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { MapPin, Calendar, Users } from 'lucide-react';
 import { useStickyCta } from '../hooks/use-sticky-cta';
 import { useSeo } from '../hooks/use-seo';
+import { VEHICLE_TIERS as vehicleTiers, PRICE_GROUPS } from '../lib/pricing';
 
 const TRIP_SCHEMA = {
   '@context': 'https://schema.org',
@@ -24,11 +25,6 @@ const TRIP_SCHEMA = {
 };
 
 const DAYS = 21;
-const vehicleTiers = [
-  { label: "Hatchback", rate: 70, emoji: "🚗" },
-  { label: "Sedan",   rate: 80, emoji: "🚙" },
-  { label: "SUV",     rate: 120, emoji: "🚐" },
-];
 
 const Package21Days = () => {
   const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
@@ -56,7 +52,7 @@ const Package21Days = () => {
       activities: [
         { time: "10:00 AM", title: "VIP Airport Reception", description: "Luxury meet & greet with traditional welcome", location: "Bandaranaike International Airport", type: "transport" as const, image: "/package images/images.jpg", details: "You are met inside the terminal with a traditional welcome — a garland of jasmine and a king coconut to drink — and walked straight to a waiting air-conditioned vehicle. Your driver-guide stays with you for the entire three weeks." },
         { time: "12:00 PM", title: "Premium Hotel Check-in", description: "Settle into luxury accommodation with city views", location: "5-Star Colombo Hotel", type: "activity" as const, image: "/package images/images.jpg", details: "Your first night is spent high above Colombo, with the Indian Ocean on one side and the city's ragged skyline on the other. Time to shower, sleep off the flight and let the jet lag settle before the afternoon tour." },
-        { time: "2:00 PM", title: "Colombo Heritage Tour", description: "Explore colonial and modern landmarks", location: "Colombo Historic District", type: "sightseeing" as const, highlights: ["Independence Memorial", "Red Mosque", "Lotus Tower", "Galle Face Green"], image: "/package images/img1.png", details: "Colombo layers a thousand years of trade into a few square kilometres. You will see the carved stone lions of the Independence Memorial, the candy-striped brickwork of the Red Mosque buried in Pettah's market lanes, and the Lotus Tower rising 350 metres over it all." },
+        { time: "2:00 PM", title: "Colombo Heritage Tour", description: "Explore colonial and modern landmarks", location: "Colombo Historic District", type: "sightseeing" as const, highlights: ["Independence Memorial", "Red Mosque", "Lotus Tower", "Galle Face Green"], image: "/package images/img1.webp", details: "Colombo layers a thousand years of trade into a few square kilometres. You will see the carved stone lions of the Independence Memorial, the candy-striped brickwork of the Red Mosque buried in Pettah's market lanes, and the Lotus Tower rising 350 metres over it all." },
         { time: "6:00 PM", title: "Sunset at Galle Face", description: "Evening stroll along the oceanfront", location: "Galle Face Green", type: "activity" as const, image: "/package images/aa (2).jpg", details: "A half-kilometre ribbon of lawn between the city and the sea, Galle Face fills every evening with kite sellers, families and carts frying isso wade. Stay until the sun drops into the water and the skyline lights up behind you." },
         { time: "7:30 PM", title: "Welcome Feast", description: "Authentic Sri Lankan cuisine introduction", location: "Rooftop Restaurant", type: "meal" as const, image: "/package images/images.jpg", details: "Dinner on a rooftop with the whole city spread out below: lacy hoppers with a runny egg centre, kottu roti clattering off the griddle, and curries mellowed with coconut milk, curry leaf and cinnamon." }
       ]
@@ -297,7 +293,7 @@ const Package21Days = () => {
         { time: "9:00 AM", title: "Deep Sea Fishing", description: "Half-day fishing expedition", location: "Indian Ocean", type: "activity" as const, highlights: ["Sport Fishing", "Ocean Views", "Fresh Catch"], image: "/package images/fg.jpg", details: "You head out with a local crew who have fished this water their whole lives, trolling for tuna, barracuda, wahoo and giant trevally beyond the reef. Tackle and instruction are provided, and the coastline seen from a few kilometres out is worth the trip on its own." },
         { time: "1:00 PM", title: "Fresh Catch Lunch", description: "Prepare and enjoy your morning's catch", location: "Beach Grill", type: "meal" as const, image: "/package images/ch.jpg", details: "Whatever you landed goes straight onto the grill — cut into steaks, rubbed with chilli and lime and cooked over coals on the beach. It is about as fresh as fish gets." },
         { time: "3:00 PM", title: "Scuba Diving Experience", description: "Underwater exploration for beginners", location: "Coral Reef", type: "activity" as const, highlights: ["Coral Reefs", "Tropical Fish", "Underwater World"], image: "/package images/sdd.jpg", details: "A guided introductory dive on a shallow reef, starting with a briefing and a practice session before you go in. Expect parrotfish, angelfish, moray eels in the crevices and hard coral in good condition — no certification required." },
-        { time: "5:00 PM", title: "Beach Spa Treatment", description: "Relaxing massage with ocean sounds", location: "Beach Spa", type: "activity" as const, image: "/package images/bss.png", details: "An Ayurvedic oil massage in an open-sided pavilion a few metres from the water, with warm coconut and herbal oils worked into shoulders that have spent the day hauling on a fishing rod." },
+        { time: "5:00 PM", title: "Beach Spa Treatment", description: "Relaxing massage with ocean sounds", location: "Beach Spa", type: "activity" as const, image: "/package images/bss.webp", details: "An Ayurvedic oil massage in an open-sided pavilion a few metres from the water, with warm coconut and herbal oils worked into shoulders that have spent the day hauling on a fishing rod." },
         { time: "7:00 PM", title: "Sunset Cocktails", description: "Tropical drinks with golden hour views", location: "Beach Bar", type: "activity" as const, image: "/package images/sm.jpg", details: "The bar sets its chairs facing west for the last half hour of light. Try an arrack sour — arrack is distilled from coconut flower sap and is the island's own spirit — or a plain king coconut if you would rather." }
       ]
     },
@@ -338,7 +334,7 @@ const Package21Days = () => {
         { time: "9:00 AM", title: "Lazy Beach Breakfast", description: "Leisurely meal with ocean views", location: "Beachfront", type: "meal" as const, image: "/package images/bbf.jpg", details: "No alarm and nowhere to be. Breakfast runs long on the terrace with the sea breeze coming in, which after three weeks of dawn starts feels like a small luxury in itself." },
         { time: "10:30 AM", title: "Free Beach Time", description: "Personal time for swimming and relaxation", location: "Bentota Beach", type: "activity" as const, highlights: ["Swimming", "Sunbathing", "Beach Walk"], image: "/package images/b.jpg", details: "The whole morning is yours. Bentota's beach runs for kilometres, so you can swim, sleep under a palm, or walk as far up the sand as you feel like going." },
         { time: "1:00 PM", title: "Farewell Lunch", description: "Final taste of Sri Lankan coastal cuisine", location: "Resort Restaurant", type: "meal" as const, image: "/package images/images.jpg", details: "A last long lunch of the dishes you have grown attached to over three weeks — ambul thiyal, devilled prawns, jackfruit curry — with the sea in front of you." },
-        { time: "3:00 PM", title: "Spa & Wellness", description: "Rejuvenating treatments before departure", location: "Resort Spa", type: "activity" as const, image: "/package images/bss.png", details: "A full Ayurvedic treatment to close the trip: herbal oil massage, a steam box scented with lemongrass, and shirodhara, where warm oil is poured in a steady stream across the forehead." },
+        { time: "3:00 PM", title: "Spa & Wellness", description: "Rejuvenating treatments before departure", location: "Resort Spa", type: "activity" as const, image: "/package images/bss.webp", details: "A full Ayurvedic treatment to close the trip: herbal oil massage, a steam box scented with lemongrass, and shirodhara, where warm oil is poured in a steady stream across the forehead." },
         { time: "5:00 PM", title: "Sunset Photography", description: "Capture final memories of paradise", location: "Beach", type: "activity" as const, image: "/package images/sun.jpg", details: "The west coast gets the better sunsets, and Bentota's is among the best of them — fishing boats in silhouette, the sky going through every shade of orange, and the sun dropping cleanly into the Indian Ocean." },
         { time: "7:00 PM", title: "Celebration Dinner", description: "Toast to an incredible journey", location: "Fine Dining Restaurant", type: "meal" as const, image: "/package images/images (3).jpg", details: "The final dinner of the tour, and a chance to raise a glass with the guide who has driven you from the ancient cities to the hill country to the coast over the past three weeks." }
       ]
@@ -364,9 +360,9 @@ const Package21Days = () => {
   return (
     <div className="min-h-screen pb-20 lg:pb-0">
       <Header />
-      <main className="pt-20">
+      <main id="main" className="pt-20">
         {/* Hero Section */}
-        <section className="relative py-12 lg:py-0 lg:h-96 bg-gradient-to-r from-orange-300 to-red-400">
+        <section className="relative py-12 lg:py-10 bg-gradient-to-r from-orange-300 to-red-400">
           <div className="absolute inset-0 bg-black/40" />
           <div className="relative container mx-auto px-4 h-full flex items-center">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-center">
@@ -378,33 +374,42 @@ const Package21Days = () => {
                   21 Days of Complete Discovery
                 </p>
 
-                {/* Vehicle Tier Pricing */}
+                {/* Vehicle and hotel pricing */}
                 <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 mb-4 inline-block text-left">
-                  <p className="text-white/70 text-xs uppercase tracking-wider mb-2">Vehicle Options</p>
-                  <div className="space-y-1">
-                    {vehicleTiers.map((tier) => (
-                      <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
-                        <span className="flex items-center gap-1.5">
-                          <span>{tier.emoji}</span>
-                          <span className="font-medium">{tier.label}</span>
-                          <span className="text-white/60">${tier.rate}/day</span>
-                        </span>
-                        <span className="font-bold">${tier.rate * DAYS} total</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                    {PRICE_GROUPS.map((group) => (
+                      <div key={group.title}>
+                        <p className="text-white/80 text-xs uppercase tracking-wider mb-2">{group.title}</p>
+                        <div className="space-y-1">
+                          {group.tiers.map((tier) => (
+                            <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
+                              <span className="flex items-center gap-1.5">
+                                <span>{tier.emoji}</span>
+                                <span className="font-medium">{tier.label}</span>
+                                <span className="text-white/80">${tier.rate}/day</span>
+                              </span>
+                              <span className="font-bold">${tier.rate * DAYS}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
+                  <p className="text-white/80 text-xs mt-3">
+                    Totals for {DAYS} days. Your trip price is one vehicle plus one hotel type.
+                  </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">
                   <div className="flex items-center"><Calendar className="w-5 h-5 mr-2" /><span>21 Days</span></div>
-                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>As Much As You Like</span></div>
+                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>Any group size</span></div>
                   <div className="flex items-center"><MapPin className="w-5 h-5 mr-2" /><span>9 Cities</span></div>
                 </div>
 
                 <button
                   ref={anchorRef}
                   onClick={openBooking}
-                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
+                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
                 >
                   Book Now
                 </button>
@@ -417,7 +422,7 @@ const Package21Days = () => {
                   className="w-full max-w-xs sm:max-w-sm h-40 sm:h-48 md:h-56 lg:w-80 lg:h-60 rounded-2xl shadow-2xl overflow-hidden border-4 border-white/20 bg-white/10 cursor-pointer transition-transform duration-300 hover:scale-105 hover:shadow-2xl"
                 >
                   <img
-                    src="/package images/new21.png"
+                    src="/package images/new21.webp"
                     alt="21-day Ultimate Sri Lanka route map"
                     className="w-full h-full object-contain"
                   />
@@ -446,7 +451,7 @@ const Package21Days = () => {
         <DialogContent className="max-w-3xl p-2 sm:p-2 bg-background/95 backdrop-blur-sm">
           <DialogTitle className="sr-only">21-day Ultimate Sri Lanka route map</DialogTitle>
           <img
-            src="/package images/new21.png"
+            src="/package images/new21.webp"
             alt="21-day Ultimate Sri Lanka route map"
             className="w-full max-h-[80vh] object-contain rounded-lg"
           />
@@ -461,7 +466,7 @@ const Package21Days = () => {
       >
         <button
           onClick={openBooking}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
+          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
         >
           Book Now
         </button>

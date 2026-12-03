@@ -112,7 +112,7 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email",
-      details: "ceylonholiday.com",
+      details: "ceylonholidaytrip@gmail.com",
       description: "Send us your query anytime!",
       link: "mailto:ceylonholidaytrip@gmail.com",
     },
@@ -128,7 +128,7 @@ const Contact = () => {
     return (
       <div className="min-h-screen">
         <Header />
-        <main className="pt-20">
+        <main id="main" className="pt-20">
           <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
             <div className="container mx-auto px-4">
               <Card className="max-w-2xl mx-auto border-2 border-[#d4af37] shadow-2xl bg-gradient-to-br from-white to-amber-50">
@@ -152,7 +152,7 @@ const Contact = () => {
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                       <Button
                         onClick={() => setIsSubmitted(false)}
-                        className="bg-gradient-to-r from-[#d4af37] to-[#e53e3e] hover:from-[#e53e3e] hover:to-[#d4af37] text-white px-8 py-3 shadow-lg hover:shadow-xl transition-all duration-300"
+                        className="bg-gradient-to-r from-[#b45309] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b45309] text-white px-8 py-3 shadow-lg hover:shadow-xl transition-all duration-300"
                       >
                         Send Another Message
                       </Button>
@@ -178,7 +178,7 @@ const Contact = () => {
   return (
     <div className="min-h-screen">
       <Header />
-      <main className="pt-20">
+      <main id="main" className="pt-20">
         {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
           <div className="container mx-auto px-4">
@@ -278,6 +278,7 @@ const Contact = () => {
                             type="text"
                             id="name"
                             name="name"
+                            autoComplete="name"
                             required
                             value={formData.name}
                             onChange={handleChange}
@@ -299,6 +300,7 @@ const Contact = () => {
                             type="email"
                             id="email"
                             name="email"
+                            autoComplete="email"
                             required
                             value={formData.email}
                             onChange={handleChange}
@@ -323,6 +325,7 @@ const Contact = () => {
                             type="tel"
                             id="phone"
                             name="phone"
+                            autoComplete="tel"
                             value={formData.phone}
                             onChange={handleChange}
                             className="w-full pl-11 pr-4 py-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] transition-colors bg-white/80"
@@ -395,7 +398,7 @@ const Contact = () => {
                           !formData.subject ||
                           !formData.message
                         }
-                        className="w-full py-4 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] hover:from-[#e53e3e] hover:to-[#d4af37] text-white font-semibold rounded-lg transition-all duration-300 hover:scale-105 shadow-2xl hover:shadow-3xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-lg border-2 border-[#d4af37]/30"
+                        className="w-full py-4 bg-gradient-to-r from-[#b45309] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b45309] text-white font-semibold rounded-lg transition-all duration-300 hover:scale-105 shadow-2xl hover:shadow-3xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-lg border-2 border-[#d4af37]/30"
                       >
                         {isSubmitting ? (
                           <div className="flex items-center justify-center space-x-2">

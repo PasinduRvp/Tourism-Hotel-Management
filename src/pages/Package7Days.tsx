@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { MapPin, Calendar, Users } from "lucide-react";
 import { useStickyCta } from "../hooks/use-sticky-cta";
 import { useSeo } from "../hooks/use-seo";
+import { VEHICLE_TIERS as vehicleTiers, PRICE_GROUPS } from "../lib/pricing";
 
 const TRIP_SCHEMA = {
   "@context": "https://schema.org",
@@ -24,11 +25,6 @@ const TRIP_SCHEMA = {
 };
 
 const DAYS = 7;
-const vehicleTiers = [
-  { label: "Hatchback", rate: 70, emoji: "🚗" },
-  { label: "Sedan",   rate: 80, emoji: "🚙" },
-  { label: "SUV",     rate: 120, emoji: "🚐" },
-];
 
 const Package7Days = () => {
   const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
@@ -56,7 +52,7 @@ const Package7Days = () => {
       activities: [
         { time: "10:00 AM", title: "Airport Pickup", description: "Meet your guide and transfer to hotel", location: "Bandaranaike International Airport", type: "transport" as const, image: "/package images/images (1).jpg", details: "Your driver-guide is waiting in the arrivals hall the moment you clear customs, and from there the tour is entirely yours. The 35km run down to Colombo is your first taste of the island — coconut palms crowding the roadside, fruit stalls stacked with king coconut, and tuk-tuks threading through the traffic." },
         { time: "12:00 PM", title: "Hotel Check-in & Lunch", description: "Settle in and enjoy traditional Sri Lankan lunch", location: "Colombo City Hotel", type: "meal" as const, image: "/package images/images.jpg", details: "Drop your bags, take a cool shower, and come down to your first proper rice and curry. Expect a mound of red rice ringed by half a dozen small dishes — dhal, jackfruit, beetroot, coconut sambol and a fiery fish curry — the meal that defines Sri Lankan home cooking." },
-        { time: "2:30 PM", title: "Colombo City Tour", description: "Explore Independence Square, National Museum", location: "Colombo Historic District", type: "sightseeing" as const, highlights: ["Independence Square", "National Museum", "Pettah Market"], image: "/package images/img1.png", details: "Colombo wears its layered history in the open. You will walk beneath the carved stone lions of Independence Square, browse the colonial-era galleries of the National Museum, then plunge into Pettah, a grid of market streets where each lane is given over to a single trade." },
+        { time: "2:30 PM", title: "Colombo City Tour", description: "Explore Independence Square, National Museum", location: "Colombo Historic District", type: "sightseeing" as const, highlights: ["Independence Square", "National Museum", "Pettah Market"], image: "/package images/img1.webp", details: "Colombo wears its layered history in the open. You will walk beneath the carved stone lions of Independence Square, browse the colonial-era galleries of the National Museum, then plunge into Pettah, a grid of market streets where each lane is given over to a single trade." },
         { time: "5:00 PM", title: "Galle Face Green", description: "Sunset walk along the oceanfront promenade", location: "Galle Face Green", type: "activity" as const, highlights: ["Ocean Views", "Street Food", "Sunset"], image: "/package images/images (2).jpg", details: "A half-kilometre ribbon of lawn between the city and the Indian Ocean, Galle Face fills every evening with kite sellers, families and carts frying isso wade. Stay until the sun drops into the sea and the skyline lights up behind you." },
         { time: "7:00 PM", title: "Welcome Dinner", description: "Traditional Sri Lankan cuisine introduction", location: "Local Restaurant", type: "meal" as const, image: "/package images/images (3).jpg", details: "Your first dinner is a proper introduction to the island's kitchen: lacy hoppers with a runny egg in the centre, kottu roti clattering off the griddle, and curries mellowed with coconut milk, curry leaf and cinnamon." },
       ],
@@ -70,7 +66,7 @@ const Package7Days = () => {
       travelTime: "3.5 hours",
       activities: [
         { time: "7:00 AM", title: "Early Breakfast & Departure", description: "Check out and begin journey to Cultural Triangle", location: "Hotel Restaurant", type: "meal" as const, image: "/package images/images.jpg", details: "An early start beats the Colombo traffic, so breakfast is served the moment the kitchen opens — fresh papaya and pineapple, string hoppers with coconut sambol, and strong Ceylon tea to see you off." },
-        { time: "8:00 AM", title: "Drive to Sigiriya", description: "Scenic drive through Sri Lankan countryside", location: "Highway Route", type: "transport" as const, image: "/package images/yy.png", details: "The road north leaves the coastal bustle behind and opens into the dry-zone interior: flooded paddy fields, ancient irrigation tanks glinting between the trees, and villages where the day's rice is spread out to dry by the roadside. Your guide will stop wherever the view or a fruit stall demands it." },
+        { time: "8:00 AM", title: "Drive to Sigiriya", description: "Scenic drive through Sri Lankan countryside", location: "Highway Route", type: "transport" as const, image: "/package images/yy.webp", details: "The road north leaves the coastal bustle behind and opens into the dry-zone interior: flooded paddy fields, ancient irrigation tanks glinting between the trees, and villages where the day's rice is spread out to dry by the roadside. Your guide will stop wherever the view or a fruit stall demands it." },
         { time: "12:00 PM", title: "Dambulla Cave Temple", description: "Explore the Golden Temple and cave complex", location: "Dambulla", type: "sightseeing" as const, highlights: ["Cave Paintings", "Buddha Statues", "Mountain Views"], image: "/package images/ss.jpg", details: "Carved into a towering granite outcrop, Dambulla shelters five cave sanctuaries holding more than 150 Buddha statues and ceiling frescoes painted continuously for two thousand years. The short climb to the entrance is rewarded with a sweeping view over the Cultural Triangle plains." },
         { time: "2:00 PM", title: "Local Lunch", description: "Authentic rice and curry meal", location: "Dambulla Restaurant", type: "meal" as const, image: "/package images/images (3).jpg", details: "Lunch is a village-style rice and curry spread, cooked in clay pots over firewood the way the dry zone has always done it. The vegetables come from the surrounding fields and the sambols carry a genuine kick." },
         { time: "3:30 PM", title: "Check-in Sigiriya", description: "Settle into heritage hotel with rock views", location: "Sigiriya Hotel", type: "activity" as const, image: "/package images/aaaaaa.jpg", details: "Your hotel sits within sight of Sigiriya rock, and the terrace looks straight out at the fortress that you will climb at dawn tomorrow. Afternoons here are for the pool, a cold drink, and watching the rock change colour as the light shifts." },
@@ -104,7 +100,7 @@ const Package7Days = () => {
         { time: "11:00 AM", title: "Continue to Kandy", description: "Drive through hill country landscapes", location: "Hill Country Route", type: "transport" as const, image: "/package images/images (10).jpg", details: "The road begins to climb in earnest here, winding through terraced smallholdings and stands of areca palm. The air cools noticeably as you approach Kandy, which sits in a bowl of hills at 500 metres." },
         { time: "1:00 PM", title: "Kandy Arrival & Lunch", description: "Check-in and local cuisine", location: "Kandy City Hotel", type: "meal" as const, image: "/package images/images (3).jpg", details: "Check in above the lake, then lunch on hill-country cooking — gently spiced curries, fresh green jackfruit, and mallung of finely chopped greens with scraped coconut." },
         { time: "3:00 PM", title: "Kandy Lake Walk", description: "Peaceful stroll around the sacred lake", location: "Kandy Lake", type: "activity" as const, image: "/package images/images (11).jpg", details: "The last king of Kandy had this lake dug in 1807, and the low white parapet running around it is still known as the Cloud Wall. It is a flat, shaded circuit of about three kilometres, with monitor lizards basking on the bank and pelicans working the shallows." },
-        { time: "5:00 PM", title: "Temple of the Tooth", description: "Visit the sacred Buddhist temple", location: "Temple of the Sacred Tooth Relic", type: "sightseeing" as const, highlights: ["Sacred Relic", "Evening Ceremony", "Architecture"], image: "/package images/tf.png", details: "The Sri Dalada Maligawa houses a tooth of the Buddha, the single most venerated object in the country and once the emblem of the right to rule. You will arrive for the evening thevava, when drummers and horn players sound the ceremony and the inner chamber is opened to a slow queue of pilgrims carrying lotus flowers." },
+        { time: "5:00 PM", title: "Temple of the Tooth", description: "Visit the sacred Buddhist temple", location: "Temple of the Sacred Tooth Relic", type: "sightseeing" as const, highlights: ["Sacred Relic", "Evening Ceremony", "Architecture"], image: "/package images/tf.webp", details: "The Sri Dalada Maligawa houses a tooth of the Buddha, the single most venerated object in the country and once the emblem of the right to rule. You will arrive for the evening thevava, when drummers and horn players sound the ceremony and the inner chamber is opened to a slow queue of pilgrims carrying lotus flowers." },
         { time: "7:00 PM", title: "Cultural Dance Show", description: "Traditional Kandyan dancing performance", location: "Cultural Center", type: "activity" as const, image: "/package images/images (12).jpg", details: "An hour of Kandyan dance in full silver headdress and beaded chest plates, driven by the double-headed geta bera drum. The finale moves outdoors for fire-eating and a walk across a bed of glowing coals." },
       ],
     },
@@ -152,7 +148,7 @@ const Package7Days = () => {
         { time: "11:30 AM", title: "Last-minute Shopping", description: "Purchase souvenirs and local crafts", location: "Galle Fort Shops", type: "activity" as const, image: "/package images/images (24).jpg", details: "The fort's small streets are the best shopping of the trip: hand-loomed cotton and batik, Ceylon tea and cinnamon packed for travel, carved masks, and the gem shops where you can watch stones being cut in the back room." },
         { time: "1:00 PM", title: "Farewell Lunch", description: "Final Sri Lankan meal", location: "Beachside Restaurant", type: "meal" as const, image: "/package images/images (25).jpg", details: "One more rice and curry with your feet more or less in the sand, and a chance to thank the guide who has driven you across the island over the past week." },
         { time: "2:30 PM", title: "Departure Transfer", description: "Journey to Colombo Airport", location: "Airport Transfer", type: "transport" as const, image: "/package images/images (26).jpg", details: "The southern expressway makes the airport run straightforward — roughly three hours from the coast, with the last of the paddy fields and coconut estates going past the window." },
-        { time: "6:00 PM", title: "Airport Arrival", description: "Check-in for international departure", location: "Bandaranaike International Airport", type: "transport" as const, image: "/package images/sl.png", details: "Your guide sees you through to the terminal and stays until you are checked in. There is duty-free tea, cashews and arrack inside if you want to take a little more of the island home." },
+        { time: "6:00 PM", title: "Airport Arrival", description: "Check-in for international departure", location: "Bandaranaike International Airport", type: "transport" as const, image: "/package images/sl.webp", details: "Your guide sees you through to the terminal and stays until you are checked in. There is duty-free tea, cashews and arrack inside if you want to take a little more of the island home." },
       ],
     },
   ];
@@ -160,9 +156,9 @@ const Package7Days = () => {
   return (
     <div className="min-h-screen pb-20 lg:pb-0">
       <Header />
-      <main className="pt-20">
+      <main id="main" className="pt-20">
         {/* Hero Section */}
-        <section className="relative py-12 lg:py-0 lg:h-96 bg-gradient-to-r from-orange-300 to-red-400">
+        <section className="relative py-12 lg:py-10 bg-gradient-to-r from-orange-300 to-red-400">
           <div className="absolute inset-0 bg-black/40" />
           <div className="relative container mx-auto px-4 h-full flex items-center">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-center">
@@ -174,33 +170,42 @@ const Package7Days = () => {
                   7 Days of Heritage & Culture
                 </p>
 
-                {/* Vehicle Tier Pricing */}
+                {/* Vehicle and hotel pricing */}
                 <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 mb-4 inline-block text-left">
-                  <p className="text-white/70 text-xs uppercase tracking-wider mb-2">Vehicle Options</p>
-                  <div className="space-y-1">
-                    {vehicleTiers.map((tier) => (
-                      <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
-                        <span className="flex items-center gap-1.5">
-                          <span>{tier.emoji}</span>
-                          <span className="font-medium">{tier.label}</span>
-                          <span className="text-white/60">${tier.rate}/day</span>
-                        </span>
-                        <span className="font-bold">${tier.rate * DAYS} total</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                    {PRICE_GROUPS.map((group) => (
+                      <div key={group.title}>
+                        <p className="text-white/80 text-xs uppercase tracking-wider mb-2">{group.title}</p>
+                        <div className="space-y-1">
+                          {group.tiers.map((tier) => (
+                            <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
+                              <span className="flex items-center gap-1.5">
+                                <span>{tier.emoji}</span>
+                                <span className="font-medium">{tier.label}</span>
+                                <span className="text-white/80">${tier.rate}/day</span>
+                              </span>
+                              <span className="font-bold">${tier.rate * DAYS}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
+                  <p className="text-white/80 text-xs mt-3">
+                    Totals for {DAYS} days. Your trip price is one vehicle plus one hotel type.
+                  </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">
                   <div className="flex items-center"><Calendar className="w-5 h-5 mr-2" /><span>7 Days</span></div>
-                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>As Much As You Like</span></div>
+                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>Any group size</span></div>
                   <div className="flex items-center"><MapPin className="w-5 h-5 mr-2" /><span>5 Cities</span></div>
                 </div>
 
                 <button
                   ref={anchorRef}
                   onClick={openBooking}
-                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
+                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
                 >
                   Book Now
                 </button>
@@ -213,7 +218,7 @@ const Package7Days = () => {
                   className="w-full max-w-xs sm:max-w-sm h-40 sm:h-48 md:h-56 lg:w-80 lg:h-60 rounded-2xl shadow-2xl overflow-hidden border-4 border-white/20 bg-white/10 cursor-pointer transition-transform duration-300 hover:scale-105 hover:shadow-2xl"
                 >
                   <img
-                    src="/package images/new7.png"
+                    src="/package images/new7.webp"
                     alt="7-day Cultural Triangle route map"
                     className="w-full h-full object-contain"
                   />
@@ -242,7 +247,7 @@ const Package7Days = () => {
         <DialogContent className="max-w-3xl p-2 sm:p-2 bg-background/95 backdrop-blur-sm">
           <DialogTitle className="sr-only">7-day Cultural Triangle route map</DialogTitle>
           <img
-            src="/package images/new7.png"
+            src="/package images/new7.webp"
             alt="7-day Cultural Triangle route map"
             className="w-full max-h-[80vh] object-contain rounded-lg"
           />
@@ -257,7 +262,7 @@ const Package7Days = () => {
       >
         <button
           onClick={openBooking}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
+          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
         >
           Book Now
         </button>

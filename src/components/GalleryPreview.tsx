@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Camera, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 
   
@@ -15,7 +15,6 @@ interface GalleryImage {
 }
 
 const GalleryPreview = () => {
-  const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
 
   const galleryImages = [
@@ -135,7 +134,7 @@ const GalleryPreview = () => {
                   onClick={() => setSelectedImage(image)}
                   style={{ width: '320px', height: '240px' }}
                 >
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     src={image.src} 
                     alt={image.alt}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
@@ -160,7 +159,7 @@ const GalleryPreview = () => {
                   onClick={() => setSelectedImage(image)}
                   style={{ width: '320px', height: '240px' }}
                 >
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     src={image.src} 
                     alt={image.alt}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
@@ -177,12 +176,12 @@ const GalleryPreview = () => {
 
           <div className="text-center mt-12">
             
-            <button
-              onClick={() => navigate('/Gallery')}
-              className="relative overflow-hidden group bg-gradient-to-r from-[#e53e3e] to-[#d4af37] hover:from-[#d4af37] hover:to-[#e53e3e] text-white font-semibold text-2xl px-8 py-4 rounded-xl transition-all duration-500 hover:scale-105 hover:shadow-2xl border-0"
+            <Link
+              to="/gallery"
+              className="inline-block relative overflow-hidden group bg-gradient-to-r from-[#dc2626] to-[#b45309] hover:from-[#b45309] hover:to-[#dc2626] text-white font-semibold text-2xl px-8 py-4 rounded-xl transition-all duration-500 hover:scale-105 hover:shadow-2xl border-0"
             >
               View Full Gallery
-            </button>
+            </Link>
 
           </div>
         </div>
@@ -198,7 +197,7 @@ const GalleryPreview = () => {
             className="relative max-w-4xl max-h-full"
             onClick={e => e.stopPropagation()}
           >
-            <img
+            <img loading="lazy" decoding="async"
               src={selectedImage.src}
               alt={selectedImage.alt}
               className="max-w-full max-h-[80vh] object-contain rounded-lg"

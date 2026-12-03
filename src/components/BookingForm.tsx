@@ -10,15 +10,26 @@ import { Textarea } from './ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import {
   User, Mail, Users, MessageSquare, CheckCircle,
-  Flag, Send, MessageCircle, AlertCircle, Tag, Car, Hotel,
+  Flag, Send, MessageCircle, AlertCircle, Tag, Car, Hotel, Phone, CalendarDays,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { VEHICLE_TIERS, HOTEL_TIERS, type VehicleId, type HotelId } from '@/lib/pricing';
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+const formatTravelDate = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  });
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 // Upper bounds keep a pasted wall of text out of the email/WhatsApp payload
 const bookingSchema = z.object({
   name:       z.string().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
   email:      z.string().email('Please enter a valid email').max(254, 'Email is too long'),
+  phone:      z.string().max(30, 'Phone number is too long').optional(),
+  startDate:  z.string().min(1, 'Please choose your preferred start date')
+                .refine(d => d >= todayIso(), 'Start date cannot be in the past'),
   country:    z.string().min(1, 'Please select your country'),
   passengers: z.number().min(1, 'At least 1 passenger required').max(20, 'Maximum 20 passengers'),
   message:    z.string().max(2000, 'Message must be under 2000 characters').optional(),
@@ -32,24 +43,6 @@ interface BookingFormProps {
   packagePrice:    string;   // e.g. "From $469"
   packageDuration: string;   // e.g. "7 Days" | "14 Days" | "21 Days"
 }
-
-// ─── Vehicle tiers ────────────────────────────────────────────────────────────
-const VEHICLE_TIERS = [
-  { id: 'wagon-r', label: 'Hatchback', emoji: '🚗', rate: 70,  seats: 4, description: 'Compact & economical' },
-  { id: 'sedan',   label: 'Sedan',   emoji: '🚙', rate: 80,  seats: 4, description: 'Comfortable & stylish' },
-  { id: 'suv',     label: 'SUV',     emoji: '🚐', rate: 120, seats: 7, description: 'Spacious & premium'   },
-] as const;
-
-type VehicleId = typeof VEHICLE_TIERS[number]['id'];
-
-// ─── Hotel tiers ──────────────────────────────────────────────────────────────
-const HOTEL_TIERS = [
-  { id: 'budget',    label: 'Budget',    emoji: '🏠', rate: 60,  description: 'Budget Hotels & Guesthouses' },
-  { id: 'mid-range', label: 'Mid-range', emoji: '🏨', rate: 100, description: 'Comfortable Mid-range Hotels' },
-  { id: 'luxury',    label: 'Luxury',    emoji: '🏰', rate: 125, description: 'Luxury Resorts & Villas' },
-] as const;
-
-type HotelId = typeof HOTEL_TIERS[number]['id'];
 
 const getTierTotal = (rate: number, days: number | null): number | null =>
   days ? rate * days : null;
@@ -69,7 +62,7 @@ const VEHICLE_COLORS: Record<VehicleId, {
     badge:  'bg-blue-100 text-blue-700',
     check:  'bg-blue-500',
     price:  s => s ? 'text-blue-700'     : 'text-gray-800',
-    rate:   s => s ? 'text-blue-400'     : 'text-gray-400',
+    rate:   s => s ? 'text-blue-700'     : 'text-gray-600',
   },
   sedan: {
     border: s => s ? 'border-indigo-500' : 'border-gray-200',
@@ -77,7 +70,7 @@ const VEHICLE_COLORS: Record<VehicleId, {
     badge:  'bg-indigo-100 text-indigo-700',
     check:  'bg-indigo-500',
     price:  s => s ? 'text-indigo-700'   : 'text-gray-800',
-    rate:   s => s ? 'text-indigo-400'   : 'text-gray-400',
+    rate:   s => s ? 'text-indigo-700'   : 'text-gray-600',
   },
   suv: {
     border: s => s ? 'border-purple-500' : 'border-gray-200',
@@ -85,7 +78,7 @@ const VEHICLE_COLORS: Record<VehicleId, {
     badge:  'bg-purple-100 text-purple-700',
     check:  'bg-purple-500',
     price:  s => s ? 'text-purple-700'   : 'text-gray-800',
-    rate:   s => s ? 'text-purple-400'   : 'text-gray-400',
+    rate:   s => s ? 'text-purple-700'   : 'text-gray-600',
   },
 };
 
@@ -104,7 +97,7 @@ const HOTEL_COLORS: Record<HotelId, {
     badge:  'bg-teal-100 text-teal-700',
     check:  'bg-teal-500',
     price:  s => s ? 'text-teal-700'     : 'text-gray-800',
-    rate:   s => s ? 'text-teal-400'     : 'text-gray-400',
+    rate:   s => s ? 'text-teal-700'     : 'text-gray-600',
   },
   'mid-range': {
     border: s => s ? 'border-amber-500'  : 'border-gray-200',
@@ -112,7 +105,7 @@ const HOTEL_COLORS: Record<HotelId, {
     badge:  'bg-amber-100 text-amber-700',
     check:  'bg-amber-500',
     price:  s => s ? 'text-amber-700'    : 'text-gray-800',
-    rate:   s => s ? 'text-amber-400'    : 'text-gray-400',
+    rate:   s => s ? 'text-amber-700'    : 'text-gray-600',
   },
   luxury: {
     border: s => s ? 'border-rose-500'   : 'border-gray-200',
@@ -120,7 +113,7 @@ const HOTEL_COLORS: Record<HotelId, {
     badge:  'bg-rose-100 text-rose-700',
     check:  'bg-rose-500',
     price:  s => s ? 'text-rose-700'     : 'text-gray-800',
-    rate:   s => s ? 'text-rose-400'     : 'text-gray-400',
+    rate:   s => s ? 'text-rose-700'     : 'text-gray-600',
   },
 };
 
@@ -191,7 +184,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
   const { register, handleSubmit, formState: { errors }, setValue, watch, reset, getValues } =
     useForm<BookingFormData>({
       resolver: zodResolver(bookingSchema),
-      defaultValues: { passengers: 2, promoCode: '' },
+      defaultValues: { passengers: 2, promoCode: '', phone: '', startDate: '' },
     });
 
   const watchedCountry   = watch('country');
@@ -343,7 +336,16 @@ const BookingForm: React.FC<BookingFormProps> = ({
       // ── location / message ────────────────────────────────────────────────
       booking_country:      country.name,
       booking_country_flag: country.flag,
-      booking_message:      data.message?.trim() || 'No special requests',
+      travel_date:          formatTravelDate(data.startDate),
+      cust_phone:           data.phone?.trim() || 'Not provided',
+      // Start date and phone are repeated inside the message so they reach
+      // the inbox even if the EmailJS template has no variable for them.
+      booking_message: [
+        `Preferred start date: ${formatTravelDate(data.startDate)}`,
+        `Phone / WhatsApp: ${data.phone?.trim() || 'Not provided'}`,
+        '',
+        data.message?.trim() || 'No special requests',
+      ].join('\n'),
 
       // ── time ─────────────────────────────────────────────────────────────
       booking_date: now.toLocaleDateString('en-US', {
@@ -436,6 +438,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
         ``,
         `*Package:*  ${packageName}`,
         `*Duration:* ${packageDuration}`,
+        `*Start date:* ${formatTravelDate(data.startDate)}`,
         ``,
         `*🚗 Vehicle Selected:*`,
         `${activeTier.emoji} ${activeTier.label}  •  $${activeTier.rate}/day  •  ${priceStr}`,
@@ -449,6 +452,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
         `*👤 Customer:*`,
         `Name:       ${data.name}`,
         `Email:      ${data.email}`,
+        `Phone:      ${data.phone?.trim() || 'Not provided'}`,
         `Country:    ${country.flag} ${country.name}`,
         `Passengers: ${data.passengers}`,
         ``,
@@ -559,18 +563,18 @@ const BookingForm: React.FC<BookingFormProps> = ({
             {/* ════ Vehicle Selector ════ */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <label className="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
+                <p id="booking-vehicle-label" className="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
                   <Car className="w-4 h-4 text-blue-600" />
                   Select Vehicle *
-                </label>
+                </p>
                 {days && (
-                  <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
+                  <span className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
                     Total for {packageDuration}
                   </span>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div role="group" aria-labelledby="booking-vehicle-label" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {VEHICLE_TIERS.map(tier => {
                   const total      = getTierTotal(tier.rate, days);
                   const discounted = total && appliedPromo ? applyDiscount(total) : null;
@@ -644,7 +648,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
               {/* breakdown note */}
               {days && (
-                <p className="mt-2 text-xs text-gray-400 text-center">
+                <p className="mt-2 text-xs text-gray-600 text-center">
                   Prices are per vehicle · total for {days} days
                 </p>
               )}
@@ -653,18 +657,18 @@ const BookingForm: React.FC<BookingFormProps> = ({
             {/* ════ Hotel Selector ════ */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <label className="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
+                <p id="booking-hotel-label" className="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
                   <Hotel className="w-4 h-4 text-blue-600" />
                   Select Hotel Type *
-                </label>
+                </p>
                 {days && (
-                  <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
+                  <span className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
                     Total for {packageDuration}
                   </span>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div role="group" aria-labelledby="booking-hotel-label" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {HOTEL_TIERS.map(tier => {
                   const total      = getTierTotal(tier.rate, days);
                   const discounted = total && appliedPromo ? applyDiscount(total) : null;
@@ -737,7 +741,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
               {/* breakdown note */}
               {days && (
-                <p className="mt-2 text-xs text-gray-400 text-center">
+                <p className="mt-2 text-xs text-gray-600 text-center">
                   Prices are per hotel type · total for {days} days
                 </p>
               )}
@@ -760,7 +764,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                     <span className="text-blue-700 font-extrabold text-2xl">${combinedFinal}</span>
                   )}
                 </div>
-                <p className="mt-2 text-[11px] text-gray-400 italic">
+                <p className="mt-2 text-[11px] text-gray-600 italic">
                   * Prices are indicative and may vary based on season, availability, and market rates at the time of booking.
                 </p>
               </div>
@@ -768,10 +772,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
             {/* ════ Name ════ */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
+              <label htmlFor="booking-name" className="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
               <div className="relative">
                 <User className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                <Input {...register('name')} type="text" placeholder="John Doe"
+                <Input {...register('name')} id="booking-name" type="text" placeholder="John Doe"
+                  autoComplete="name" aria-invalid={!!errors.name}
                   className="pl-11 py-6 border-2 placeholder:text-gray-400" />
               </div>
               {errors.name && (
@@ -783,10 +788,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
             {/* ════ Email ════ */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
+              <label htmlFor="booking-email" className="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                <Input {...register('email')} type="email" placeholder="john@example.com"
+                <Input {...register('email')} id="booking-email" type="email" placeholder="john@example.com"
+                  autoComplete="email" inputMode="email" aria-invalid={!!errors.email}
                   className="pl-11 py-6 border-2 placeholder:text-gray-400" />
               </div>
               {errors.email && (
@@ -796,11 +802,45 @@ const BookingForm: React.FC<BookingFormProps> = ({
               )}
             </div>
 
+            {/* ════ Phone ════ */}
+            <div>
+              <label htmlFor="booking-phone" className="block text-sm font-semibold text-gray-700 mb-2">
+                Phone / WhatsApp <span className="font-normal text-gray-600">(optional)</span>
+              </label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
+                <Input {...register('phone')} id="booking-phone" type="tel" placeholder="+44 7000 000000"
+                  autoComplete="tel" inputMode="tel" aria-invalid={!!errors.phone}
+                  className="pl-11 py-6 border-2 placeholder:text-gray-400" />
+              </div>
+              {errors.phone && (
+                <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />{errors.phone.message}
+                </p>
+              )}
+            </div>
+
+            {/* ════ Start date ════ */}
+            <div>
+              <label htmlFor="booking-start-date" className="block text-sm font-semibold text-gray-700 mb-2">Preferred Start Date *</label>
+              <div className="relative">
+                <CalendarDays className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
+                <Input {...register('startDate')} id="booking-start-date" type="date" min={todayIso()}
+                  aria-invalid={!!errors.startDate}
+                  className="pl-11 py-6 border-2" />
+              </div>
+              {errors.startDate && (
+                <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />{errors.startDate.message}
+                </p>
+              )}
+            </div>
+
             {/* ════ Country ════ */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Country *</label>
+              <label htmlFor="booking-country" className="block text-sm font-semibold text-gray-700 mb-2">Country *</label>
               <Select onValueChange={v => setValue('country', v)}>
-                <SelectTrigger className="w-full py-6 border-2">
+                <SelectTrigger id="booking-country" aria-invalid={!!errors.country} className="w-full py-6 border-2">
                   <div className="flex items-center">
                     {watchedCountry ? (
                       <>
@@ -814,7 +854,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                 </SelectTrigger>
                 <SelectContent>
                   <div className="p-2">
-                    <Input placeholder="Search..." value={countrySearch}
+                    <Input placeholder="Search..." aria-label="Search countries" value={countrySearch}
                       onChange={e => setCountrySearch(e.target.value)}
                       className="placeholder:text-gray-400" />
                   </div>
@@ -837,11 +877,12 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
             {/* ════ Passengers ════ */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Passengers *</label>
+              <label htmlFor="booking-passengers" className="block text-sm font-semibold text-gray-700 mb-2">Passengers *</label>
               <div className="relative">
                 <Users className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                <Input {...register('passengers', { valueAsNumber: true })}
-                  type="number" min="1" max="20" placeholder="2"
+                <Input {...register('passengers', { valueAsNumber: true })} id="booking-passengers"
+                  type="number" min="1" max="20" placeholder="2" inputMode="numeric"
+                  aria-invalid={!!errors.passengers}
                   className="pl-11 py-6 border-2 placeholder:text-gray-400" />
               </div>
               {errors.passengers && (
@@ -853,11 +894,12 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
             {/* ════ Promo Code ════ */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Promo Code</label>
+              <label htmlFor="booking-promo" className="block text-sm font-semibold text-gray-700 mb-2">Promo Code</label>
               <div className="flex flex-col gap-2 sm:flex-row sm:space-x-2 sm:gap-0">
                 <div className="relative flex-1">
                   <Tag className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                  <Input {...register('promoCode')} type="text" placeholder="Enter promo code"
+                  <Input {...register('promoCode')} id="booking-promo" type="text" placeholder="Enter promo code"
+                    autoComplete="off"
                     className="pl-11 py-6 border-2 placeholder:text-gray-400"
                     disabled={!!appliedPromo} />
                 </div>
@@ -877,16 +919,16 @@ const BookingForm: React.FC<BookingFormProps> = ({
                 )}
               </div>
               {!appliedPromo && (
-                <p className="mt-1.5 text-xs text-gray-400">Have a promo code? Enter it above for a discount.</p>
+                <p className="mt-1.5 text-xs text-gray-600">Have a promo code? Enter it above for a discount.</p>
               )}
             </div>
 
             {/* ════ Special Requests ════ */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Special Requests</label>
+              <label htmlFor="booking-message" className="block text-sm font-semibold text-gray-700 mb-2">Special Requests</label>
               <div className="relative">
                 <MessageSquare className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                <Textarea {...register('message')} placeholder="Any special requirements..."
+                <Textarea {...register('message')} id="booking-message" placeholder="Any special requirements..."
                   className="pl-11 min-h-[100px] border-2 resize-none placeholder:text-gray-400 text-base md:text-sm" />
               </div>
             </div>
@@ -907,7 +949,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               </Button>
             </div>
 
-            <p className="text-xs text-gray-400 text-center pt-1">
+            <p className="text-xs text-gray-600 text-center pt-1">
               By submitting, you agree to our terms. We'll contact you within 24 hours.
             </p>
           </div>

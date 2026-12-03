@@ -49,7 +49,7 @@ const DiagonalSlider = ({ images, onCardClick }) => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
           >
-            <img
+            <img loading="lazy" decoding="async"
               src={image.src}
               alt={image.alt}
               className="w-full h-full object-cover"
@@ -273,6 +273,7 @@ const Gallery = () => {
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
       <Header />
 
+      <main id="main">
       {/* Enhanced Hero Section with Diagonal Slider */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-[#d4af37]/10 via-transparent to-[#e53e3e]/10" />
@@ -340,7 +341,7 @@ const Gallery = () => {
                 onClick={() => setSelectedCategory(category.id)}
                 className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 active:scale-95 ${
                   selectedCategory === category.id
-                    ? "bg-gradient-to-r from-[#d4af37] to-[#e53e3e] text-white shadow-lg"
+                    ? "bg-gradient-to-r from-[#b45309] to-[#dc2626] text-white shadow-lg"
                     : "bg-white text-gray-700 border border-amber-200 hover:border-[#d4af37] shadow-md hover:shadow-lg"
                 }`}
               >
@@ -369,7 +370,7 @@ const Gallery = () => {
                   style={{ animationDelay: `${1000 + index * 50}ms` }}
                   onClick={() => openLightbox(image)}
                 >
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={image.src}
                     alt={image.alt}
                     className="w-full h-48 object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1"
@@ -401,7 +402,7 @@ const Gallery = () => {
                   setSelectedCategory("all");
                   setSearchTerm("");
                 }}
-                className="px-6 py-3 border-2 border-[#e53e3e] text-[#e53e3e] hover:bg-gradient-to-r hover:from-[#d4af37] hover:to-[#e53e3e] hover:text-white rounded-xl transition-all duration-300 font-medium"
+                className="px-6 py-3 border-2 border-[#e53e3e] text-[#e53e3e] hover:bg-gradient-to-r hover:from-[#b45309] hover:to-[#dc2626] hover:text-white rounded-xl transition-all duration-300 font-medium"
               >
                 Show All Photos
               </button>
@@ -418,7 +419,7 @@ const Gallery = () => {
         >
           <div className="relative max-w-6xl max-h-full w-full h-full flex items-center justify-center">
             <div className="relative max-w-4xl max-h-full w-full h-full flex items-center justify-center">
-              <img
+              <img loading="lazy" decoding="async"
                 src={selectedImage.src}
                 alt={selectedImage.alt}
                 className="max-w-full max-h-full object-contain rounded-lg animate-fade-in-scale"
@@ -482,6 +483,7 @@ const Gallery = () => {
           </div>
         </div>
       )}
+      </main>
 
       <Footer />
 

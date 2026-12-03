@@ -3,14 +3,9 @@ import React, { useState, useEffect } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { Calendar, MapPin, Star, ArrowRight, Search, Clock, Users } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSeo } from '../hooks/use-seo';
-
-const vehicleTiers = [
-  { label: "Hatchback", rate: 70, emoji: "🚗" },
-  { label: "Sedan",   rate: 80, emoji: "🚙" },
-  { label: "SUV",     rate: 120, emoji: "🚐" },
-];
+import { PRICE_GROUPS } from '../lib/pricing';
 
 const Packages = () => {
   const navigate = useNavigate();
@@ -50,10 +45,10 @@ const Packages = () => {
       days: 7,
       description: 'Explore ancient kingdoms, sacred temples, and colonial heritage in this week-long cultural immersion.',
       highlights: ['Sigiriya Rock Fortress', 'Kandy Temple', 'Galle Fort'],
-      image: '/sevendaypack.png',
+      image: '/sevendaypack.webp',
       category: 'cultural',
       rating: 5,
-      travelers: 'As Much As You Like',
+      travelers: 'Any group size',
       featured: true
     },
     {
@@ -63,10 +58,10 @@ const Packages = () => {
       days: 14,
       description: 'The ultimate Sri Lankan experience covering cultural sites, wildlife, beaches, and hill country.',
       highlights: ['Yala Safari', 'Tea Plantations', 'Beach Relaxation'],
-      image: '/forteendaypack.png',
+      image: '/forteendaypack.webp',
       category: 'comprehensive',
       rating: 5,
-      travelers: 'As Much As You Like',
+      travelers: 'Any group size',
       featured: true
     },
     {
@@ -76,10 +71,10 @@ const Packages = () => {
       days: 21,
       description: 'Deep dive into Sri Lankan culture, nature, and adventure with our most comprehensive tour.',
       highlights: ['Off-the-beaten-path', 'Local Communities', 'Hidden Gems'],
-      image: '/twentyfirstdaypack.png',
+      image: '/twentyfirstdaypack.webp',
       category: 'adventure',
       rating: 5.0,
-      travelers: 'As Much As You Like',
+      travelers: 'Any group size',
       featured: true
     },
     {
@@ -92,7 +87,7 @@ const Packages = () => {
       image: '/CHT_LOGO.png',
       category: 'custom',
       rating: 5.0,
-      travelers: 'As Much As You Like',
+      travelers: 'Any group size',
       featured: false
     }
   ];
@@ -118,8 +113,8 @@ const Packages = () => {
   const Button = ({ children, onClick, variant = 'default', className = '', size = 'default', ...props }) => {
     const baseStyles = 'inline-flex items-center justify-center rounded-lg font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#d4af37]/20 cursor-pointer transform hover:scale-105 active:scale-95';
     const variants = {
-      default: 'bg-gradient-to-r from-[#d4af37] to-[#e53e3e] text-white hover:from-[#e53e3e] hover:to-[#d4af37] shadow-lg hover:shadow-xl',
-      outline: 'border-2 border-[#d4af37] text-[#e53e3e] hover:bg-gradient-to-r hover:from-[#d4af37] hover:to-[#e53e3e] hover:text-white shadow-md hover:shadow-lg',
+      default: 'bg-gradient-to-r from-[#b45309] to-[#dc2626] text-white hover:from-[#dc2626] hover:to-[#b45309] shadow-lg hover:shadow-xl',
+      outline: 'border-2 border-[#d4af37] text-[#e53e3e] hover:bg-gradient-to-r hover:from-[#b45309] hover:to-[#dc2626] hover:text-white shadow-md hover:shadow-lg',
       secondary: 'bg-gradient-to-r from-amber-100 to-orange-100 text-gray-900 hover:from-amber-200 hover:to-orange-200 shadow-md hover:shadow-lg'
     };
     const sizes = {
@@ -171,6 +166,7 @@ const Packages = () => {
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
       <Header />
 
+      <main id="main">
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-[#d4af37]/10 via-transparent to-[#e53e3e]/10 animate-pulse-slow" />
@@ -199,17 +195,8 @@ const Packages = () => {
               <Card
                 key={pkg.id}
                 delay={index * 200}
-                role="button"
-                tabIndex={0}
-                aria-label={`View ${pkg.title}`}
                 onClick={() => navigate(packageRoute(pkg.id))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    navigate(packageRoute(pkg.id));
-                  }
-                }}
-                className="flex flex-col group cursor-pointer transform hover:scale-[1.02] transition-all duration-500 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e53e3e] focus-visible:ring-offset-2"
+                className="flex flex-col group cursor-pointer transform hover:scale-[1.02] transition-all duration-500 text-left"
               >
                 {/* Image Container */}
                 <div className="relative h-64 overflow-hidden">
@@ -217,6 +204,8 @@ const Packages = () => {
                   <img
                     src={pkg.image}
                     alt={pkg.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -230,7 +219,7 @@ const Packages = () => {
                       </span>
                     </div>
                     {pkg.featured && (
-                      <div className="bg-gradient-to-r from-[#d4af37] to-[#e53e3e] text-white backdrop-blur-sm rounded-xl px-4 py-2 shadow-lg transform group-hover:scale-105 transition-transform duration-300 animate-pulse-slow">
+                      <div className="bg-gradient-to-r from-[#b45309] to-[#dc2626] text-white backdrop-blur-sm rounded-xl px-4 py-2 shadow-lg transform group-hover:scale-105 transition-transform duration-300 animate-pulse-slow">
                         <span className="text-sm font-semibold">⭐ Featured</span>
                       </div>
                     )}
@@ -283,22 +272,29 @@ const Packages = () => {
                     <div className="pt-4 border-t border-amber-200">
                       {pkg.days ? (
                         <>
-                          {/* Vehicle tier pricing rows */}
-                          <div className="space-y-2 mb-2">
-                            {vehicleTiers.map((tier) => (
-                              <div key={tier.label} className="flex items-center justify-between">
-                                <span className="text-sm text-gray-500 flex items-center gap-1.5">
-                                  <span>{tier.emoji}</span>
-                                  <span>{tier.label}</span>
-                                  <span className="text-xs text-gray-400">(${tier.rate}/day)</span>
-                                </span>
-                                <span className="text-base font-bold bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                                  ${tier.rate * pkg.days}
-                                </span>
+                          {/* Vehicle and hotel totals for this package */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 mb-2">
+                            {PRICE_GROUPS.map((group) => (
+                              <div key={group.title} className="space-y-2">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-gray-600">{group.title}</p>
+                                {group.tiers.map((tier) => (
+                                  <div key={tier.label} className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600 flex items-center gap-1.5">
+                                      <span>{tier.emoji}</span>
+                                      <span>{tier.label}</span>
+                                      <span className="text-xs">(${tier.rate}/day)</span>
+                                    </span>
+                                    <span className="text-base font-bold bg-gradient-to-r from-[#b45309] to-[#dc2626] bg-clip-text text-transparent">
+                                      ${tier.rate * pkg.days}
+                                    </span>
+                                  </div>
+                                ))}
                               </div>
                             ))}
                           </div>
-                          <p className="text-xs text-gray-400 mb-4">Total for {pkg.days} days · per vehicle</p>
+                          <p className="text-xs text-gray-600 mb-4">
+                            Totals for {pkg.days} days · your trip price is one vehicle plus one hotel type
+                          </p>
                         </>
                       ) : (
                         <div className="mb-4">
@@ -309,16 +305,14 @@ const Packages = () => {
                         </div>
                       )}
 
-                      <Button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(packageRoute(pkg.id));
-                        }}
-                        className="rounded-xl px-6 py-3 w-full"
+                      <Link
+                        to={packageRoute(pkg.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center justify-center w-full rounded-xl px-6 py-3 text-base font-medium text-white bg-gradient-to-r from-[#b45309] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b45309] shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
                       >
                         {pkg.id === 'customize' ? 'Design Trip' : 'View Details'}
                         <ArrowRight className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform duration-300" />
-                      </Button>
+                      </Link>
                     </div>
                   </CardContent>
                 </div>
@@ -337,6 +331,7 @@ const Packages = () => {
           )}
         </div>
       </section>
+      </main>
 
       <Footer />
 

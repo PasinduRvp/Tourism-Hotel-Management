@@ -364,7 +364,7 @@ const DayItinerary: React.FC<DayItineraryProps> = ({ days, packageColor = 'prima
                             <div className="flex-shrink-0">
                               {activity.image ? (
                                 <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-background shadow-md group-hover:scale-110 group-hover:shadow-lg transition-transform duration-200">
-                                  <img
+                                  <img loading="lazy" decoding="async"
                                     src={activity.image}
                                     alt={activity.title}
                                     className="w-full h-full object-cover"
@@ -465,7 +465,7 @@ const DayItinerary: React.FC<DayItineraryProps> = ({ days, packageColor = 'prima
           {previewImage && (
             <div className="space-y-2">
               {previewImage.image && (
-                <img
+                <img loading="lazy" decoding="async"
                   src={previewImage.image}
                   alt={previewImage.title}
                   className="w-full max-h-[70vh] object-contain rounded-lg"

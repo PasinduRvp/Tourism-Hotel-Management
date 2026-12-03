@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
 // Static, so it lives outside the component rather than being rebuilt each render
 const DESTINATIONS = [
-  { id: "beach", image: "/b.jpg" },
-  { id: "coast", image: "/bb.jpg" },
-  { id: "hills", image: "/bbb.jpg" },
-  { id: "temple", image: "/aaaaa.jpg" },
+  { id: "beach", image: "/b.webp" },
+  { id: "coast", image: "/bb.webp" },
+  { id: "hills", image: "/bbb.webp" },
+  { id: "temple", image: "/aaaaa.webp" },
 ];
 
 /**
@@ -41,39 +41,62 @@ const PARTICLES = [
   { id: "p20", left: 8, top: 94, delay: 3.1, duration: 14.7 },
 ];
 
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
 
   const [currentDestination, setCurrentDestination] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isPaused, setIsPaused] = useState(prefersReducedMotion);
 
+  // Parallax is written straight to the element inside one animation frame.
+  // Keeping pointer and scroll positions in refs (not state) means moving the
+  // mouse no longer re-renders the whole hero.
   useEffect(() => {
-    const handleScroll = () => {
-      if (heroRef.current) {
-        const scrolled = window.pageYOffset;
-        const parallax = scrolled * 0.4;
-        heroRef.current.style.transform = `translateY(${parallax}px) scale(${
-          1 + scrolled * 0.0002
-        })`;
-      }
+    if (prefersReducedMotion()) return;
+
+    const pointer = { x: 0, y: 0 };
+    let frame = 0;
+
+    const paint = () => {
+      frame = 0;
+      const el = heroRef.current;
+      if (!el) return;
+      const scrolled = window.scrollY;
+      el.style.transform = `translate3d(${pointer.x * 0.5}px, ${
+        pointer.y * 0.5 + scrolled * 0.4
+      }px, 0) scale(${1.1 + scrolled * 0.0002})`;
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({
-        x: (e.clientX / window.innerWidth) * 20 - 10,
-        y: (e.clientY / window.innerHeight) * 20 - 10,
-      });
+      pointer.x = (e.clientX / window.innerWidth) * 20 - 10;
+      pointer.y = (e.clientY / window.innerHeight) * 20 - 10;
+      schedule();
     };
 
-    window.addEventListener("scroll", handleScroll);
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", schedule);
       window.removeEventListener("mousemove", handleMouseMove);
+      cancelAnimationFrame(frame);
     };
   }, []);
+
+  // Fetch the upcoming slide ahead of time so the swap never shows a blank frame
+  useEffect(() => {
+    const next = DESTINATIONS[(currentDestination + 1) % DESTINATIONS.length];
+    const img = new Image();
+    img.src = next.image;
+  }, [currentDestination]);
 
   // Runs at the end of the fade-out, swapping in the next slide
   const advanceSlide = useCallback(() => {
@@ -83,6 +106,8 @@ const Hero = () => {
 
   // Auto-slide effect
   useEffect(() => {
+    if (isPaused) return;
+
     let fadeTimeout: ReturnType<typeof setTimeout>;
 
     const interval = setInterval(() => {
@@ -93,8 +118,9 @@ const Hero = () => {
     return () => {
       clearInterval(interval);
       clearTimeout(fadeTimeout);
+      setIsTransitioning(false);
     };
-  }, [advanceSlide]);
+  }, [advanceSlide, isPaused]);
 
   const goToDestination = (index: number) => {
     if (index !== currentDestination) {
@@ -109,19 +135,14 @@ const Hero = () => {
   const currentDest = DESTINATIONS[currentDestination];
 
   return (
-    <section className="relative h-screen overflow-hidden">
+    <section className="relative h-screen supports-[height:100svh]:h-svh overflow-hidden">
       {/* Animated Background */}
       <div
         ref={heroRef}
-        className={cn(
-          "absolute inset-0 bg-cover bg-center bg-no-repeat scale-110 transition-all duration-1000 ease-out",
-          isTransitioning && "scale-105 blur-xs"
-        )}
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-300 ease-out will-change-transform"
         style={{
           backgroundImage: `url(${currentDest.image})`,
-          transform: `translateX(${mousePosition.x * 0.5}px) translateY(${
-            mousePosition.y * 0.5
-          }px)`,
+          transform: "scale(1.1)",
         }}
       />
 
@@ -130,7 +151,7 @@ const Hero = () => {
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/40" />
 
       {/* Animated Particles */}
-      <div className="absolute inset-0 opacity-30">
+      <div className="absolute inset-0 opacity-30" aria-hidden="true">
         {PARTICLES.map((particle) => (
           <div
             key={particle.id}
@@ -158,13 +179,13 @@ const Hero = () => {
           >
             {/* Website Name - Responsive font sizes */}
             <h1 className="text-4xl sm:text-5xl md:text-5xl font-bold mb-4 sm:mb-6">
-              <span className="font-openSans bg-gradient-to-r from-white via-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
+              <span className="font-poppins bg-gradient-to-r from-white via-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
                 CEYLON HOLIDAY TRIP
               </span>
             </h1>
 
             <p
-              className="text-base sm:text-lg md:text-xl font-semibold italic text-white/90 mb-6 sm:mb-8 max-w-lg leading-relaxed 
+              className="text-base sm:text-lg md:text-xl font-semibold italic text-white/90 mb-6 sm:mb-8 max-w-lg leading-relaxed
               backdrop-blur-sm bg-black/20 rounded-lg p-3 sm:p-4 border-l-4 border-[#d4af37]"
             >
               Discover curated journeys in the Pearl of the Indian Ocean.
@@ -172,48 +193,63 @@ const Hero = () => {
 
             {/* Enhanced CTA Buttons - Stack on mobile, row on larger screens */}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-6 items-start sm:items-center">
-              <Link to="/packages" className="w-full sm:w-auto">
-                <Button className="relative overflow-hidden group bg-gradient-to-r from-[#d4af37] to-[#e53e3e] hover:from-[#e7e6e2] hover:to-[#835858] text-white font-semibold px-6 sm:px-8 py-4 sm:py-5 rounded-xl transition-all duration-500 hover:scale-105 hover:shadow-2xl border-0 w-full sm:w-auto">
+              <Button
+                asChild
+                className="relative overflow-hidden group bg-gradient-to-r from-[#b45309] to-[#dc2626] text-white font-semibold px-6 sm:px-8 py-4 sm:py-5 rounded-xl transition-all duration-500 hover:scale-105 hover:shadow-2xl border-0 w-full sm:w-auto"
+              >
+                <Link to="/packages">
                   <span className="relative z-10 flex items-center justify-center sm:justify-start">
                     Explore Packages
                     <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 sm:ml-3 group-hover:translate-x-1 sm:group-hover:translate-x-2 transition-transform duration-300" />
                   </span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#e53e3e] to-[#d4af37] translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
-                </Button>
-              </Link>
+                  <span className="absolute inset-0 bg-gradient-to-r from-[#dc2626] to-[#b45309] translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+                </Link>
+              </Button>
 
-              <Link to="/contact" className="w-full sm:w-auto">
-                <Button
-                  variant="outline"
-                  className="bg-white/40 backdrop-blur-lg border-white/50 text-white hover:bg-white hover:text-[#1a365d] px-6 py-4 sm:py-5 rounded-xl font-semibold transition-all duration-300 hover:scale-105 group w-full sm:w-auto"
-                >
-                  Contact Us
-                </Button>
-              </Link>
+              <Button
+                asChild
+                variant="outline"
+                className="bg-white/40 backdrop-blur-lg border-white/50 text-white hover:bg-white hover:text-[#1a365d] px-6 py-4 sm:py-5 rounded-xl font-semibold transition-all duration-300 hover:scale-105 group w-full sm:w-auto"
+              >
+                <Link to="/contact">Contact Us</Link>
+              </Button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Enhanced Navigation Controls - Smaller on mobile */}
-      <div className="absolute bottom-6 sm:bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-4 sm:gap-6">
-        <div className="flex gap-2 sm:gap-3 bg-white/10 backdrop-blur-lg rounded-full p-1 sm:p-2 border border-white/20">
+      {/* Slide controls: each dot keeps its look but sits in a 24px tap target */}
+      <div className="absolute bottom-6 sm:bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+        <div className="flex items-center bg-white/10 backdrop-blur-lg rounded-full px-1 border border-white/20">
           {DESTINATIONS.map((destination, index) => (
             <button
               key={destination.id}
               type="button"
               aria-label={`Go to slide ${index + 1}`}
-              aria-current={index === currentDestination}
+              aria-current={index === currentDestination ? "true" : undefined}
               onClick={() => goToDestination(index)}
-              className={cn(
-                "relative h-2 rounded-full transition-all duration-500 group",
-                index === currentDestination
-                  ? "w-8 sm:w-12 bg-gradient-to-r from-[#d4af37] to-[#e53e3e]"
-                  : "w-2 sm:w-3 bg-white/40 hover:bg-white/60"
-              )}
-            />
+              className="group p-2 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span
+                className={cn(
+                  "block h-2 rounded-full transition-all duration-500",
+                  index === currentDestination
+                    ? "w-8 sm:w-12 bg-gradient-to-r from-[#d4af37] to-[#e53e3e]"
+                    : "w-2 sm:w-3 bg-white/40 group-hover:bg-white/60"
+                )}
+              />
+            </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
+          onClick={() => setIsPaused((p) => !p)}
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+        </button>
       </div>
 
       {/* Scroll indicator */}
@@ -221,7 +257,8 @@ const Hero = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5 }}
-        className="absolute bottom-16 left-1/2 transform -translate-x-1/2"
+        aria-hidden="true"
+        className="absolute bottom-16 sm:bottom-20 left-1/2 transform -translate-x-1/2"
       >
         <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center backdrop-blur-sm bg-black/20">
           <motion.div
@@ -231,8 +268,6 @@ const Hero = () => {
           />
         </div>
       </motion.div>
-
-      
 
       {/* Add CSS for float animation */}
       <style>
@@ -247,13 +282,6 @@ const Hero = () => {
           }
           .animate-float {
             animation: float 6s ease-in-out infinite;
-          }
-          
-          /* Extra small screen breakpoint */
-          @media (max-width: 475px) {
-            .xs\\:block {
-              display: block;
-            }
           }
         `}
       </style>

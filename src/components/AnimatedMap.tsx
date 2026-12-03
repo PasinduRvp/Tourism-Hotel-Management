@@ -96,7 +96,7 @@ const AnimatedMap: React.FC<AnimatedMapProps> = ({ destinations, className = "" 
       className={`relative w-full h-full overflow-hidden bg-gray-100 ${className}`}
     >
       {/* Background Map Image */}
-      <img 
+      <img loading="lazy" decoding="async" 
         src="https://www.stepmap.com/map/Colombo-Sigiriya-Dambulla-Kandy-Nuwera-Eliya-Galle-Colombo-1682753.png"
         alt="Sri Lanka Map"
         className="absolute inset-0 w-full h-full object-contain"

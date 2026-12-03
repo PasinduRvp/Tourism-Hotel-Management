@@ -1,12 +1,7 @@
 import React from "react";
 import { Star, ArrowRight, Clock, Zap } from "lucide-react";
-import { useNavigate } from 'react-router-dom';
-
-const vehicleTiers = [
-  { label: "Hatchback", rate: 70, emoji: "🚗" },
-  { label: "Sedan",   rate: 80, emoji: "🚙" },
-  { label: "SUV",     rate: 120, emoji: "🚐" },
-];
+import { Link, useNavigate } from 'react-router-dom';
+import { PRICE_GROUPS } from '../lib/pricing';
 
 // Single source of truth for where a package card / its button leads
 const packageRoute = (id: string) =>
@@ -21,7 +16,7 @@ const packages = [
     days: 7,
     description: "Ancient kingdoms, sacred temples & colonial heritage.",
     highlights: ["Sigiriya Rock Fortress", "Kandy Temple", "Galle Fort"],
-    image: '/sevendaypack.png',
+    image: '/sevendaypack.webp',
     badge: "Most Popular",
     badgeColor: "#e53e3e",
   },
@@ -33,7 +28,7 @@ const packages = [
     days: 14,
     description: "Wildlife, beaches, hill country & cultural wonders.",
     highlights: ["Yala Safari", "Tea Plantations", "Beach Relaxation"],
-    image: '/forteendaypack.png',
+    image: '/forteendaypack.webp',
     badge: "Best Value",
     badgeColor: "#d4af37",
   },
@@ -45,7 +40,7 @@ const packages = [
     days: 21,
     description: "Off-the-beaten-path gems & authentic local experiences.",
     highlights: ["Hidden Villages", "Local Communities", "Secret Beaches"],
-    image: '/twentyfirstdaypack.png',
+    image: '/twentyfirstdaypack.webp',
     badge: "Premium",
     badgeColor: "#7c3aed",
   },
@@ -124,17 +119,8 @@ const PackagesPreview = () => {
           {packages.map((pkg, index) => (
             <div
               key={pkg.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`View ${pkg.title}`}
               onClick={() => navigate(packageRoute(pkg.id))}
-              onKeyDown={e => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  navigate(packageRoute(pkg.id));
-                }
-              }}
-              className="group bg-white rounded-2xl overflow-hidden flex flex-col border border-gray-100 cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e53e3e] focus-visible:ring-offset-2"
+              className="group bg-white rounded-2xl overflow-hidden flex flex-col border border-gray-100 cursor-pointer text-left"
               style={{
                 boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
                 transition: "transform 0.3s ease, box-shadow 0.3s ease",
@@ -153,6 +139,8 @@ const PackagesPreview = () => {
                 <img
                   src={pkg.image}
                   alt={pkg.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 {/* Dark gradient for text legibility */}
@@ -200,20 +188,24 @@ const PackagesPreview = () => {
 
                 {/* Pricing section */}
                 {pkg.days ? (
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">Vehicle Options</p>
-                    {vehicleTiers.map((tier) => (
-                      <div key={tier.label} className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5 text-sm text-gray-500">
-                          <span>{tier.emoji}</span>
-                          <span>{tier.label}</span>
-                          <span className="text-[11px] text-gray-400">${tier.rate}/d</span>
-                        </span>
-                        <span className="font-bold text-gray-800 text-sm">${tier.rate * pkg.days}</span>
+                  <div className="space-y-3">
+                    {PRICE_GROUPS.map((group) => (
+                      <div key={group.title} className="space-y-1.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-600">{group.title}</p>
+                        {group.tiers.map((tier) => (
+                          <div key={tier.label} className="flex items-center justify-between">
+                            <span className="flex items-center gap-1.5 text-sm text-gray-600">
+                              <span>{tier.emoji}</span>
+                              <span>{tier.label}</span>
+                              <span className="text-[11px]">${tier.rate}/d</span>
+                            </span>
+                            <span className="font-bold text-gray-800 text-sm">${tier.rate * pkg.days}</span>
+                          </div>
+                        ))}
                       </div>
                     ))}
-                    <p className="text-[11px] text-gray-400 pt-0.5">
-                      Per vehicle · {pkg.days} days total
+                    <p className="text-[11px] text-gray-600">
+                      Totals for {pkg.days} days · one vehicle + one hotel type
                     </p>
                   </div>
                 ) : (
@@ -224,7 +216,7 @@ const PackagesPreview = () => {
                     >
                       Custom Quote
                     </p>
-                    <p className="text-xs text-gray-400 mt-0.5">Tailored to your budget & style</p>
+                    <p className="text-xs text-gray-600 mt-0.5">Tailored to your budget & style</p>
                   </div>
                 )}
 
@@ -232,24 +224,10 @@ const PackagesPreview = () => {
                   CTA BUTTON — mt-auto pins it to the bottom of the card.
                   Always fully visible. No scrolling needed.
                 */}
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    navigate(packageRoute(pkg.id));
-                  }}
-                  className="mt-auto w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm text-white transition-all duration-200 hover:opacity-90 active:scale-95"
-                  style={{
-                    background: "linear-gradient(135deg, #e53e3e 0%, #d4af37 100%)",
-                    boxShadow: "0 4px 15px rgba(229,62,62,0.3)",
-                  }}
-                  onMouseEnter={e => {
-                    (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, #d4af37 0%, #e53e3e 100%)";
-                    (e.currentTarget as HTMLElement).style.boxShadow = "0 6px 20px rgba(229,62,62,0.4)";
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, #e53e3e 0%, #d4af37 100%)";
-                    (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 15px rgba(229,62,62,0.3)";
-                  }}
+                <Link
+                  to={packageRoute(pkg.id)}
+                  onClick={e => e.stopPropagation()}
+                  className="mt-auto w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-br from-[#dc2626] to-[#b45309] hover:from-[#b45309] hover:to-[#dc2626] shadow-[0_4px_15px_rgba(220,38,38,0.3)] hover:shadow-[0_6px_20px_rgba(220,38,38,0.4)] transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
                 >
                   {pkg.id === "customize" ? (
                     <>
@@ -262,7 +240,7 @@ const PackagesPreview = () => {
                       <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                     </>
                   )}
-                </button>
+                </Link>
               </div>
             </div>
           ))}
@@ -270,17 +248,13 @@ const PackagesPreview = () => {
 
         {/* View all */}
         <div className="text-center mt-12">
-          <button
-            onClick={() => navigate('/packages')}
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-bold text-white transition-all duration-300 hover:scale-105 active:scale-95"
-            style={{
-              background: "linear-gradient(135deg, #e53e3e 0%, #d4af37 100%)",
-              boxShadow: "0 4px 20px rgba(229,62,62,0.3)",
-            }}
+          <Link
+            to="/packages"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-bold text-white bg-gradient-to-br from-[#dc2626] to-[#b45309] shadow-[0_4px_20px_rgba(220,38,38,0.3)] transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
           >
             View All Package Details
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { MapPin, Calendar, Users } from 'lucide-react';
 import { useStickyCta } from '../hooks/use-sticky-cta';
 import { useSeo } from '../hooks/use-seo';
+import { VEHICLE_TIERS as vehicleTiers, PRICE_GROUPS } from '../lib/pricing';
 
 const TRIP_SCHEMA = {
   '@context': 'https://schema.org',
@@ -24,11 +25,6 @@ const TRIP_SCHEMA = {
 };
 
 const DAYS = 14;
-const vehicleTiers = [
-  { label: "Hatchback", rate: 70, emoji: "🚗" },
-  { label: "Sedan",   rate: 80, emoji: "🚙" },
-  { label: "SUV",     rate: 120, emoji: "🚐" },
-];
 
 const Package14Days = () => {
   const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
@@ -53,7 +49,7 @@ const Package14Days = () => {
       theme: "Urban Discovery",
       activities: [
         { time: "10:00 AM", title: "Airport Welcome", description: "Meet your guide and luxury transfer", location: "Bandaranaike International Airport", type: "transport" as const, image: "/package images/images.jpg", details: "Your driver-guide meets you in the arrivals hall and stays with you for the full fortnight. The air-conditioned run into Colombo is your first look at the island — coconut palms along the roadside, king coconut stalls, and tuk-tuks threading through the traffic." },
-        { time: "2:00 PM", title: "City Orientation Tour", description: "Explore Colombo's highlights and hidden gems", location: "Colombo Historic District", type: "sightseeing" as const, highlights: ["Independence Memorial", "Red Mosque", "Lotus Tower"], image: "/package images/img1.png", details: "Colombo layers a thousand years of trade into a few square kilometres. You will see the carved stone lions of the Independence Memorial, the candy-striped brickwork of the Red Mosque in the middle of Pettah's market lanes, and the Lotus Tower rising 350 metres over the skyline." }
+        { time: "2:00 PM", title: "City Orientation Tour", description: "Explore Colombo's highlights and hidden gems", location: "Colombo Historic District", type: "sightseeing" as const, highlights: ["Independence Memorial", "Red Mosque", "Lotus Tower"], image: "/package images/img1.webp", details: "Colombo layers a thousand years of trade into a few square kilometres. You will see the carved stone lions of the Independence Memorial, the candy-striped brickwork of the Red Mosque in the middle of Pettah's market lanes, and the Lotus Tower rising 350 metres over the skyline." }
       ]
     },
     {
@@ -197,9 +193,9 @@ const Package14Days = () => {
   return (
     <div className="min-h-screen pb-20 lg:pb-0">
       <Header />
-      <main className="pt-20">
+      <main id="main" className="pt-20">
         {/* Hero Section */}
-        <section className="relative py-12 lg:py-0 lg:h-96 bg-gradient-to-r from-orange-300 to-red-400">
+        <section className="relative py-12 lg:py-10 bg-gradient-to-r from-orange-300 to-red-400">
           <div className="absolute inset-0 bg-black/40" />
           <div className="relative container mx-auto px-4 h-full flex items-center">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-center">
@@ -211,33 +207,42 @@ const Package14Days = () => {
                   14 Days of Ultimate Discovery
                 </p>
 
-                {/* Vehicle Tier Pricing */}
+                {/* Vehicle and hotel pricing */}
                 <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 mb-4 inline-block text-left">
-                  <p className="text-white/70 text-xs uppercase tracking-wider mb-2">Vehicle Options</p>
-                  <div className="space-y-1">
-                    {vehicleTiers.map((tier) => (
-                      <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
-                        <span className="flex items-center gap-1.5">
-                          <span>{tier.emoji}</span>
-                          <span className="font-medium">{tier.label}</span>
-                          <span className="text-white/60">${tier.rate}/day</span>
-                        </span>
-                        <span className="font-bold">${tier.rate * DAYS} total</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                    {PRICE_GROUPS.map((group) => (
+                      <div key={group.title}>
+                        <p className="text-white/80 text-xs uppercase tracking-wider mb-2">{group.title}</p>
+                        <div className="space-y-1">
+                          {group.tiers.map((tier) => (
+                            <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
+                              <span className="flex items-center gap-1.5">
+                                <span>{tier.emoji}</span>
+                                <span className="font-medium">{tier.label}</span>
+                                <span className="text-white/80">${tier.rate}/day</span>
+                              </span>
+                              <span className="font-bold">${tier.rate * DAYS}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
+                  <p className="text-white/80 text-xs mt-3">
+                    Totals for {DAYS} days. Your trip price is one vehicle plus one hotel type.
+                  </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">
                   <div className="flex items-center"><Calendar className="w-5 h-5 mr-2" /><span>14 Days</span></div>
-                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>As Much As You Like</span></div>
+                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>Any group size</span></div>
                   <div className="flex items-center"><MapPin className="w-5 h-5 mr-2" /><span>8 Cities</span></div>
                 </div>
 
                 <button
                   ref={anchorRef}
                   onClick={openBooking}
-                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
+                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
                 >
                   Book Now
                 </button>
@@ -250,7 +255,7 @@ const Package14Days = () => {
                   className="w-full max-w-xs sm:max-w-sm h-40 sm:h-48 md:h-56 lg:w-80 lg:h-60 rounded-2xl shadow-2xl overflow-hidden border-4 border-white/20 bg-white/10 cursor-pointer transition-transform duration-300 hover:scale-105 hover:shadow-2xl"
                 >
                   <img
-                    src="/package images/new14.png"
+                    src="/package images/new14.webp"
                     alt="14-day Complete Sri Lanka route map"
                     className="w-full h-full object-contain"
                   />
@@ -279,7 +284,7 @@ const Package14Days = () => {
         <DialogContent className="max-w-3xl p-2 sm:p-2 bg-background/95 backdrop-blur-sm">
           <DialogTitle className="sr-only">14-day Complete Sri Lanka route map</DialogTitle>
           <img
-            src="/package images/new14.png"
+            src="/package images/new14.webp"
             alt="14-day Complete Sri Lanka route map"
             className="w-full max-h-[80vh] object-contain rounded-lg"
           />
@@ -294,7 +299,7 @@ const Package14Days = () => {
       >
         <button
           onClick={openBooking}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
+          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
         >
           Book Now
         </button>

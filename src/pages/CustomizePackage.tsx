@@ -20,6 +20,15 @@ import { useSeo } from "../hooks/use-seo";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+const formatTravelDate = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
 // Validation schema
 const customizationSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -30,6 +39,10 @@ const customizationSchema = z.object({
     .min(1, "At least 1 traveler required")
     .max(20, "Maximum 20 travelers"),
   duration: z.number().min(1, "Minimum 1 day").max(30, "Maximum 30 days"),
+  startDate: z
+    .string()
+    .min(1, "Please choose your preferred start date")
+    .refine((d) => d >= todayIso(), "Start date cannot be in the past"),
   budget: z.enum(["budget", "mid-range", "luxury"], {
     required_error: "Please select a budget range",
   }),
@@ -92,6 +105,7 @@ const CustomizePackage = () => {
     defaultValues: {
       travelers: 2,
       duration: 7,
+      startDate: "",
       destinations: [],
       activities: [],
     },
@@ -198,6 +212,7 @@ const CustomizePackage = () => {
       message: `
 CUSTOMIZATION DETAILS:
 ━━━━━━━━━━━━━━━━━━━━
+Preferred start date: ${formatTravelDate(data.startDate)}
 Phone: ${data.phone || "Not provided"}
 Destinations: ${selectedDestinations}
 Activities: ${selectedActivities}
@@ -255,6 +270,7 @@ Special Requests: ${data.specialRequests || "None"}
       passengers: data.travelers.toString(),
       message: `
 YOUR CUSTOMIZATION:
+Preferred start date: ${formatTravelDate(data.startDate)}
 Destinations: ${selectedDestinations}
 Activities: ${selectedActivities}
 Accommodation: ${getAccommodationLabel(data.accommodation)}
@@ -305,6 +321,7 @@ Special Requests: ${data.specialRequests || "None"}
 
 *Trip Preferences:*
 👥 Travelers: ${data.travelers}
+🗓️ Start date: ${formatTravelDate(data.startDate)}
 📅 Duration: ${data.duration} days
 💰 Budget: ${getBudgetLabel(data.budget)}
 
@@ -407,6 +424,7 @@ Please check the customer's email for follow-up.`;
     return (
       <div className="min-h-screen">
         <Header />
+        <main id="main">
         <section className="pt-20 pb-12 bg-gradient-to-r from-[#d4af37] to-[#e53e3e]">
           <div className="container mx-auto px-4 text-center">
             <div className="animate-fade-in">
@@ -424,13 +442,14 @@ Please check the customer's email for follow-up.`;
                   setIsSubmitted(false);
                   setSubmissionMethod(null);
                 }}
-                className="mt-8 bg-white text-[#d4af37] px-8 py-4 rounded-lg font-semibold hover:bg-white/90 transition-colors"
+                className="mt-8 bg-white text-[#b45309] px-8 py-4 rounded-lg font-semibold hover:bg-white/90 transition-colors"
               >
                 Customize Another Trip
               </button>
             </div>
           </div>
         </section>
+        </main>
         <Footer />
       </div>
     );
@@ -440,6 +459,7 @@ Please check the customer's email for follow-up.`;
     <div className="min-h-screen">
       <Header />
 
+      <main id="main">
       {/* Hero Section - Updated with gold to red gradient */}
       <section className="pt-32 pb-12 bg-gradient-to-r from-[#d4af37] to-[#e53e3e]">
         <div className="container mx-auto px-4 text-center">
@@ -465,13 +485,15 @@ Please check the customer's email for follow-up.`;
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-name" className="block text-sm font-medium text-gray-700 mb-2">
                     Full Name *
                   </label>
                   <input
                     {...register("name")}
+                    id="custom-name"
+                    autoComplete="name"
                     type="text"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg  focus:border-transparent transition-colors bg-white text-gray-900"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                     placeholder="Your full name"
                   />
                   {errors.name && (
@@ -482,13 +504,15 @@ Please check the customer's email for follow-up.`;
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-email" className="block text-sm font-medium text-gray-700 mb-2">
                     Email Address *
                   </label>
                   <input
                     {...register("email")}
+                    id="custom-email"
+                    autoComplete="email" inputMode="email"
                     type="email"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-transparent transition-colors bg-white text-gray-900"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                     placeholder="your@email.com"
                   />
                   {errors.email && (
@@ -499,27 +523,31 @@ Please check the customer's email for follow-up.`;
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-phone" className="block text-sm font-medium text-gray-700 mb-2">
                     Phone Number
                   </label>
                   <input
                     {...register("phone")}
+                    id="custom-phone"
+                    autoComplete="tel" inputMode="tel"
                     type="tel"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-transparent transition-colors bg-white text-gray-900"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-travelers" className="block text-sm font-medium text-gray-700 mb-2">
                     Number of Travelers *
                   </label>
                   <input
                     {...register("travelers", { valueAsNumber: true })}
+                    id="custom-travelers"
+                    inputMode="numeric"
                     type="number"
                     min="1"
                     max="20"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg  focus:border-transparent transition-colors bg-white text-gray-900"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                   />
                   {errors.travelers && (
                     <p className="mt-1 text-sm text-red-600">
@@ -539,15 +567,35 @@ Please check the customer's email for follow-up.`;
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-start-date" className="block text-sm font-medium text-gray-700 mb-2">
+                    Preferred Start Date *
+                  </label>
+                  <input
+                    {...register("startDate")}
+                    id="custom-start-date"
+                    type="date"
+                    min={todayIso()}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
+                  />
+                  {errors.startDate && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.startDate.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="custom-duration" className="block text-sm font-medium text-gray-700 mb-2">
                     Trip Duration (Days) *
                   </label>
                   <input
                     {...register("duration", { valueAsNumber: true })}
+                    id="custom-duration"
+                    inputMode="numeric"
                     type="number"
                     min="1"
                     max="30"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg  focus:border-transparent transition-colors bg-white text-gray-900"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                   />
                   {errors.duration && (
                     <p className="mt-1 text-sm text-red-600">
@@ -557,12 +605,13 @@ Please check the customer's email for follow-up.`;
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-budget" className="block text-sm font-medium text-gray-700 mb-2">
                     Budget Range *
                   </label>
                   <select
                     {...register("budget")}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg  focus:border-transparent transition-colors bg-white text-gray-900"
+                    id="custom-budget"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                   >
                     <option value="">Select budget</option>
                     <option value="budget">Budget ($130-160/day)</option>
@@ -579,14 +628,15 @@ Please check the customer's email for follow-up.`;
 
               {/* Destinations */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-4">
+                <p id="custom-destinations-label" className="block text-sm font-medium text-gray-700 mb-4">
                   Preferred Destinations *
-                </label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                </p>
+                <div role="group" aria-labelledby="custom-destinations-label" className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {destinations.map((destination) => (
                     <button
                       key={destination.id}
                       type="button"
+                      aria-pressed={!!watchedDestinations?.includes(destination.id)}
                       onClick={() => handleDestinationToggle(destination.id)}
                       className={`p-4 border-2 rounded-lg text-left transition-all hover:scale-105 ${
                         watchedDestinations?.includes(destination.id)
@@ -612,14 +662,15 @@ Please check the customer's email for follow-up.`;
 
               {/* Activities */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-4">
+                <p id="custom-activities-label" className="block text-sm font-medium text-gray-700 mb-4">
                   Preferred Activities *
-                </label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                </p>
+                <div role="group" aria-labelledby="custom-activities-label" className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {activities.map((activity) => (
                     <button
                       key={activity.id}
                       type="button"
+                      aria-pressed={!!watchedActivities?.includes(activity.id)}
                       onClick={() => handleActivityToggle(activity.id)}
                       className={`p-4 border-2 rounded-lg text-center transition-all hover:scale-105 ${
                         watchedActivities?.includes(activity.id)
@@ -649,11 +700,12 @@ Please check the customer's email for follow-up.`;
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-accommodation" className="block text-sm font-medium text-gray-700 mb-2">
                     Accommodation Type *
                   </label>
                   <select
                     {...register("accommodation")}
+                    id="custom-accommodation"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                   >
                     <option value="">Select accommodation</option>
@@ -669,11 +721,12 @@ Please check the customer's email for follow-up.`;
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-transportation" className="block text-sm font-medium text-gray-700 mb-2">
                     Transportation Preference *
                   </label>
                   <select
                     {...register("transportation")}
+                    id="custom-transportation"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                   >
                     <option value="">Select transportation</option>
@@ -699,11 +752,12 @@ Please check the customer's email for follow-up.`;
 
               <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-dietary" className="block text-sm font-medium text-gray-700 mb-2">
                     Dietary Restrictions
                   </label>
                   <input
                     {...register("dietary")}
+                    id="custom-dietary"
                     type="text"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
                     placeholder="e.g., vegetarian, gluten-free, allergies"
@@ -711,11 +765,12 @@ Please check the customer's email for follow-up.`;
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="custom-requests" className="block text-sm font-medium text-gray-700 mb-2">
                     Special Requests or Notes
                   </label>
                   <textarea
                     {...register("specialRequests")}
+                    id="custom-requests"
                     rows={4}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors resize-none bg-white text-gray-900"
                     placeholder="Any special requirements, accessibility needs, or additional preferences..."
@@ -736,7 +791,7 @@ Please check the customer's email for follow-up.`;
                   type="button"
                   onClick={handleSubmit(handleEmailSubmit)}
                   disabled={isSubmitting}
-                  className="bg-gradient-to-r from-[#d4af37] to-amber-500 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:from-amber-500 hover:to-[#d4af37] focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 hover:scale-105 flex-1 max-w-md"
+                  className="bg-gradient-to-r from-[#b45309] to-[#dc2626] text-white px-8 py-4 rounded-lg text-lg font-semibold hover:from-[#dc2626] hover:to-[#b45309] focus:outline-none focus:ring-2 focus:ring-[#d4af37] focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 hover:scale-105 flex-1 max-w-md"
                 >
                   {isSubmitting && submissionMethod === "email" ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
@@ -768,6 +823,7 @@ Please check the customer's email for follow-up.`;
           </form>
         </div>
       </section>
+      </main>
 
       <Footer />
     </div>

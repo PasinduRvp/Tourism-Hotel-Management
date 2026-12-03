@@ -35,9 +35,11 @@ const Home = () => {
   return (
     <div className="min-h-screen">
       <Header />
-      <Hero />
-      <PackagesPreview />
-      <GalleryPreview />
+      <main id="main">
+        <Hero />
+        <PackagesPreview />
+        <GalleryPreview />
+      </main>
       <Footer />
     </div>
   );

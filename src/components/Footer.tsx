@@ -1,5 +1,6 @@
 import React from "react";
 import { MapPin, Phone, Mail, Globe, Heart } from "lucide-react";
+import { Link } from "react-router-dom";
 
 /**
  * lucide-react deprecated its brand icons, so the three social marks are
@@ -130,16 +131,15 @@ const Footer = () => {
                   { name: "Photo Gallery", href: "/gallery" },
                   { name: "About Us", href: "/about" },
                   { name: "Build Your Trip", href: "/customize-package" },
-                  { name: "Testimonials", href: "/testimonials" },
                 ].map((link) => (
                   <li key={link.name}>
-                    <a
-                      href={link.href}
+                    <Link
+                      to={link.href}
                       className="text-gray-600 hover:text-[#e53e3e] transition-all duration-300 hover:translate-x-2 flex items-center group"
                     >
                       <div className="w-1.5 h-1.5 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] rounded-full mr-3 group-hover:scale-125 transition-transform duration-300"></div>
                       {link.name}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
