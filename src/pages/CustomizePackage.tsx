@@ -57,7 +57,7 @@ const EMAILJS_CONFIG = {
 
 // WhatsApp Configuration
 const WHATSAPP_CONFIG = {
-  PHONE_NUMBER: "+94766500225",
+  PHONE_NUMBER: "447460511586",
   COMPANY_NAME: "Ceylon Holiday Trip",
 };
 
@@ -141,9 +141,9 @@ const CustomizePackage = () => {
 
   const getBudgetLabel = (budget: string) => {
     const labels = {
-      budget: "Budget ($50-100/day)",
-      "mid-range": "Mid-range ($100-200/day)",
-      luxury: "Luxury ($200+/day)",
+      budget: "Budget ($130-160/day)",
+      "mid-range": "Mid-range ($170-200/day)",
+      luxury: "Luxury ($230+/day)",
     };
     return labels[budget as keyof typeof labels] || budget;
   };
@@ -558,9 +558,9 @@ Please check the customer's email for follow-up.`;
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg  focus:border-transparent transition-colors bg-white text-gray-900"
                   >
                     <option value="">Select budget</option>
-                    <option value="budget">Budget ($50-100/day)</option>
-                    <option value="mid-range">Mid-range ($100-200/day)</option>
-                    <option value="luxury">Luxury ($200+/day)</option>
+                    <option value="budget">Budget ($130-160/day)</option>
+                    <option value="mid-range">Mid-range ($170-200/day)</option>
+                    <option value="luxury">Luxury ($230+/day)</option>
                   </select>
                   {errors.budget && (
                     <p className="mt-1 text-sm text-red-600">

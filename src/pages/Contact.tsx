@@ -89,7 +89,7 @@ const Contact = () => {
     {
       icon: Phone,
       title: "Phone & WhatsApp",
-      details: "0447460511586",
+      details: "+44 7460 511586",
       description: "Mon to Sun 9am to 8pm",
       link: "https://wa.me/447460511586",
     },
