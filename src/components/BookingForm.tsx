@@ -13,7 +13,10 @@ import {
   Flag, Send, MessageCircle, AlertCircle, Tag, Car, Hotel, Phone, CalendarDays,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { VEHICLE_TIERS, HOTEL_TIERS, type VehicleId, type HotelId } from '@/lib/pricing';
+import {
+  VEHICLE_TIERS, HOTEL_TIERS, GROUP_DISCOUNT_SUMMARY, getGroupDiscount,
+  type VehicleId, type HotelId,
+} from '@/lib/pricing';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -184,35 +187,52 @@ const BookingForm: React.FC<BookingFormProps> = ({
   const { register, handleSubmit, formState: { errors }, setValue, watch, reset, getValues } =
     useForm<BookingFormData>({
       resolver: zodResolver(bookingSchema),
-      defaultValues: { passengers: 2, promoCode: '', phone: '', startDate: '' },
+      defaultValues: { passengers: 0, promoCode: '', phone: '', startDate: '' },
     });
 
   const watchedCountry   = watch('country');
   const watchedPromoCode = watch('promoCode');
+  const watchedPassengers = watch('passengers');
   const filteredCountries = COUNTRIES.filter(c =>
     c.name.toLowerCase().includes(countrySearch.toLowerCase())
   );
 
   // ── discount ──────────────────────────────────────────────────────────────
-  const applyDiscount = (amount: number): number => {
-    if (!appliedPromo) return amount;
-    if (appliedPromo.type === 'percentage')
-      return Math.round(amount * (1 - appliedPromo.discount / 100));
-    return Math.max(0, amount - appliedPromo.discount);
-  };
+  // A booking gets the group discount OR the promo code, whichever is larger.
+  // On a tie the group discount wins, so the customer's code stays unused.
+  const groupDiscount = getGroupDiscount(Number(watchedPassengers) || 0);
+  const groupPercent  = groupDiscount?.percent ?? 0;
+  const promoPercent  = appliedPromo?.discount ?? 0;
+  const activeDiscount: { percent: number; source: 'group' | 'promo'; label: string } | null =
+    groupDiscount && groupPercent >= promoPercent
+      ? { percent: groupPercent, source: 'group', label: `${groupDiscount.label} discount` }
+      : appliedPromo
+        ? { percent: promoPercent, source: 'promo', label: `Promo code ${appliedPromo.code}` }
+        : null;
+
+  const applyDiscount = (amount: number): number =>
+    activeDiscount ? Math.round(amount * (1 - activeDiscount.percent / 100)) : amount;
+
+  const discountSummary = !activeDiscount
+    ? 'None'
+    : activeDiscount.source === 'group' && appliedPromo
+      ? `${activeDiscount.label}, ${activeDiscount.percent}% off (promo ${appliedPromo.code} not combined)`
+      : activeDiscount.source === 'promo' && groupDiscount
+        ? `${activeDiscount.label}, ${activeDiscount.percent}% off (larger than ${groupDiscount.label.toLowerCase()} discount)`
+        : `${activeDiscount.label}, ${activeDiscount.percent}% off`;
 
   // ── selected vehicle / hotel totals ───────────────────────────────────────
   const activeTotal      = getTierTotal(activeTier.rate, days);
-  const activeDiscounted = activeTotal && appliedPromo ? applyDiscount(activeTotal) : null;
+  const activeDiscounted = activeTotal && activeDiscount ? applyDiscount(activeTotal) : null;
   const activeFinal      = activeDiscounted ?? activeTotal;
 
   const hotelTotal      = getTierTotal(activeHotel.rate, days);
-  const hotelDiscounted = hotelTotal && appliedPromo ? applyDiscount(hotelTotal) : null;
+  const hotelDiscounted = hotelTotal && activeDiscount ? applyDiscount(hotelTotal) : null;
   const hotelFinal      = hotelDiscounted ?? hotelTotal;
 
   // ── combined package total (vehicle + hotel) ──────────────────────────────
   const combinedTotal      = days ? (activeTier.rate + activeHotel.rate) * days : null;
-  const combinedDiscounted = combinedTotal && appliedPromo ? applyDiscount(combinedTotal) : null;
+  const combinedDiscounted = combinedTotal && activeDiscount ? applyDiscount(combinedTotal) : null;
   const combinedFinal      = combinedDiscounted ?? combinedTotal;
 
   // ── promo handlers ────────────────────────────────────────────────────────
@@ -253,7 +273,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
     // All 3 tiers with ✅ marker on selected one
     const allOptions = VEHICLE_TIERS.map(t => {
       const tot  = getTierTotal(t.rate, days);
-      const disc = tot && appliedPromo ? applyDiscount(tot) : null;
+      const disc = tot && activeDiscount ? applyDiscount(tot) : null;
       const mark = t.id === selectedVehicle ? ' ✅' : '';
       if (!tot) return `${t.emoji} ${t.label} ($${t.rate}/day): Custom quote${mark}`;
       return disc
@@ -266,14 +286,14 @@ const BookingForm: React.FC<BookingFormProps> = ({
       if (!activeTotal) return `${activeTier.emoji} ${activeTier.label} — Custom quote`;
       const base = `${activeTier.emoji} ${activeTier.label} ($${activeTier.rate}/day × ${days} days) = $${activeTotal}`;
       return activeDiscounted
-        ? `${base}  →  $${activeDiscounted} after ${appliedPromo!.discount}% discount`
+        ? `${base}  →  $${activeDiscounted} after ${activeDiscount!.percent}% discount`
         : base;
     })();
 
     // All 3 hotel tiers with ✅ marker on selected one
     const allHotelOptions = HOTEL_TIERS.map(h => {
       const tot  = getTierTotal(h.rate, days);
-      const disc = tot && appliedPromo ? applyDiscount(tot) : null;
+      const disc = tot && activeDiscount ? applyDiscount(tot) : null;
       const mark = h.id === selectedHotel ? ' ✅' : '';
       if (!tot) return `${h.emoji} ${h.label} ($${h.rate}/day): Custom quote${mark}`;
       return disc
@@ -286,7 +306,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
       if (!hotelTotal) return `${activeHotel.emoji} ${activeHotel.label} — Custom quote`;
       const base = `${activeHotel.emoji} ${activeHotel.label} ($${activeHotel.rate}/day × ${days} days) = $${hotelTotal}`;
       return hotelDiscounted
-        ? `${base}  →  $${hotelDiscounted} after ${appliedPromo!.discount}% discount`
+        ? `${base}  →  $${hotelDiscounted} after ${activeDiscount!.percent}% discount`
         : base;
     })();
 
@@ -318,8 +338,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
       // ── promo ─────────────────────────────────────────────────────────────
       promo_code:     appliedPromo?.code ?? 'None',
-      promo_discount: appliedPromo
-        ? `${appliedPromo.discount}% off — ${appliedPromo.description}`
+      promo_discount: activeDiscount
+        ? `${activeDiscount.percent}% off — ${activeDiscount.label}`
+        : 'None',
+      group_discount: groupDiscount
+        ? `${groupDiscount.label} (${data.passengers} passengers): ${groupDiscount.percent}% off`
         : 'None',
 
       // ── customer ──────────────────────────────────────────────────────────
@@ -343,6 +366,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
       booking_message: [
         `Preferred start date: ${formatTravelDate(data.startDate)}`,
         `Phone / WhatsApp: ${data.phone?.trim() || 'Not provided'}`,
+        `Discount applied: ${discountSummary}`,
         '',
         data.message?.trim() || 'No special requests',
       ].join('\n'),
@@ -429,9 +453,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
           : `$${combinedTotal}`;
       })();
 
-      const promoLine = appliedPromo
-        ? `🎟️ *Promo:* ${appliedPromo.code} — ${appliedPromo.discount}% off`
-        : '';
+      const promoLine = activeDiscount ? `🎟️ *Discount:* ${discountSummary}` : '';
 
       const msg = [
         `*📦 Booking — Ceylon Holiday Trip*`,
@@ -536,7 +558,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                   <span className="line-through text-gray-400 text-sm">${combinedTotal}</span>
                   <span className="text-green-600 font-extrabold text-lg">${combinedDiscounted}</span>
                   <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">
-                    {appliedPromo!.discount}% off
+                    {activeDiscount!.percent}% off
                   </span>
                 </>
               ) : (
@@ -545,11 +567,16 @@ const BookingForm: React.FC<BookingFormProps> = ({
             </div>
           )}
 
-          {appliedPromo && (
-            <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+          {activeDiscount && (
+            <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-2" aria-live="polite">
               <p className="text-green-800 text-sm font-semibold">
-                🎉 {appliedPromo.discount}% off — {appliedPromo.description}
+                🎉 {activeDiscount.percent}% off — {activeDiscount.label}
               </p>
+              {groupDiscount && appliedPromo && (
+                <p className="text-green-800 text-xs mt-0.5">
+                  Best available discount applied. Group and promo discounts are not combined.
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -577,7 +604,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               <div role="group" aria-labelledby="booking-vehicle-label" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {VEHICLE_TIERS.map(tier => {
                   const total      = getTierTotal(tier.rate, days);
-                  const discounted = total && appliedPromo ? applyDiscount(total) : null;
+                  const discounted = total && activeDiscount ? applyDiscount(total) : null;
                   const sel        = selectedVehicle === tier.id;
                   const c          = VEHICLE_COLORS[tier.id];
 
@@ -671,7 +698,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               <div role="group" aria-labelledby="booking-hotel-label" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {HOTEL_TIERS.map(tier => {
                   const total      = getTierTotal(tier.rate, days);
-                  const discounted = total && appliedPromo ? applyDiscount(total) : null;
+                  const discounted = total && activeDiscount ? applyDiscount(total) : null;
                   const sel        = selectedHotel === tier.id;
                   const c          = HOTEL_COLORS[tier.id];
 
@@ -890,6 +917,14 @@ const BookingForm: React.FC<BookingFormProps> = ({
                   <AlertCircle className="w-4 h-4" />{errors.passengers.message}
                 </p>
               )}
+              {groupDiscount ? (
+                <p className="mt-1.5 text-sm font-semibold text-green-700">
+                  {groupDiscount.label} discount: {groupDiscount.percent}% off
+                  {activeDiscount?.source === 'group' ? ' applied' : ' (your promo code is larger, so that applies instead)'}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-xs text-gray-600">Travel together and save: {GROUP_DISCOUNT_SUMMARY}.</p>
+              )}
             </div>
 
             {/* ════ Promo Code ════ */}
@@ -918,6 +953,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
                   </Button>
                 )}
               </div>
+              {appliedPromo && activeDiscount?.source === 'group' && (
+                <p className="mt-1.5 text-xs text-gray-600">
+                  Your {groupDiscount!.label.toLowerCase()} discount ({groupPercent}%) is at least as large as this code ({promoPercent}%), so the group discount applies.
+                </p>
+              )}
               {!appliedPromo && (
                 <p className="mt-1.5 text-xs text-gray-600">Have a promo code? Enter it above for a discount.</p>
               )}

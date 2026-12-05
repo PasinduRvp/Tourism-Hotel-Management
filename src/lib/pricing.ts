@@ -23,3 +23,18 @@ export const PRICE_GROUPS: ReadonlyArray<{ title: string; tiers: ReadonlyArray<P
   { title: 'Vehicle options', tiers: VEHICLE_TIERS },
   { title: 'Hotel options', tiers: HOTEL_TIERS },
 ];
+
+// Party-size discounts, applied automatically from the passenger count.
+// A booking gets this OR a promo code, whichever is larger, never both.
+export const GROUP_DISCOUNTS = [
+  { id: 'couple', label: 'Couple', audience: 'Couples',         name: 'Couples',  size: '2 travellers',   emoji: '👫', min: 2, max: 2,        percent: 5 },
+  { id: 'family', label: 'Family', audience: 'Families of 3-5', name: 'Families', size: '3-5 travellers', emoji: '👨‍👩‍👧', min: 3, max: 5,        percent: 8 },
+  { id: 'group',  label: 'Group',  audience: 'Groups of 6+',    name: 'Groups',   size: '6+ travellers',  emoji: '👥', min: 6, max: Infinity, percent: 10 },
+] as const;
+
+export const getGroupDiscount = (passengers: number) =>
+  GROUP_DISCOUNTS.find((g) => passengers >= g.min && passengers <= g.max) ?? null;
+
+export const GROUP_DISCOUNT_SUMMARY = GROUP_DISCOUNTS
+  .map((g) => `${g.audience} ${g.percent}% off`)
+  .join(' · ');

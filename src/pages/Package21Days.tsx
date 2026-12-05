@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { MapPin, Calendar, Users } from 'lucide-react';
 import { useStickyCta } from '../hooks/use-sticky-cta';
 import { useSeo } from '../hooks/use-seo';
+import GroupOfferChips from '../components/GroupOfferChips';
 import { VEHICLE_TIERS as vehicleTiers, PRICE_GROUPS } from '../lib/pricing';
 
 const TRIP_SCHEMA = {
@@ -398,6 +399,7 @@ const Package21Days = () => {
                   <p className="text-white/80 text-xs mt-3">
                     Totals for {DAYS} days. Your trip price is one vehicle plus one hotel type.
                   </p>
+                  <GroupOfferChips />
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">

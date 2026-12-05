@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useSeo } from "../hooks/use-seo";
+import { GROUP_DISCOUNT_SUMMARY, getGroupDiscount } from "../lib/pricing";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
@@ -103,7 +104,7 @@ const CustomizePackage = () => {
   } = useForm<z.infer<typeof customizationSchema>>({
     resolver: zodResolver(customizationSchema),
     defaultValues: {
-      travelers: 2,
+      travelers: 0,
       duration: 7,
       startDate: "",
       destinations: [],
@@ -113,6 +114,14 @@ const CustomizePackage = () => {
 
   const watchedDestinations = watch("destinations");
   const watchedActivities = watch("activities");
+  const groupDiscount = getGroupDiscount(Number(watch("travelers")) || 0);
+
+  const groupDiscountLine = (travelers: number) => {
+    const discount = getGroupDiscount(travelers);
+    return discount
+      ? `${discount.label} discount, ${discount.percent}% off the quote`
+      : "None";
+  };
 
   const destinations = [
     { id: "colombo", name: "Colombo", description: "Urban exploration" },
@@ -213,6 +222,7 @@ const CustomizePackage = () => {
 CUSTOMIZATION DETAILS:
 ━━━━━━━━━━━━━━━━━━━━
 Preferred start date: ${formatTravelDate(data.startDate)}
+Group discount: ${groupDiscountLine(data.travelers)}
 Phone: ${data.phone || "Not provided"}
 Destinations: ${selectedDestinations}
 Activities: ${selectedActivities}
@@ -271,6 +281,7 @@ Special Requests: ${data.specialRequests || "None"}
       message: `
 YOUR CUSTOMIZATION:
 Preferred start date: ${formatTravelDate(data.startDate)}
+Group discount: ${groupDiscountLine(data.travelers)}
 Destinations: ${selectedDestinations}
 Activities: ${selectedActivities}
 Accommodation: ${getAccommodationLabel(data.accommodation)}
@@ -324,6 +335,7 @@ Special Requests: ${data.specialRequests || "None"}
 🗓️ Start date: ${formatTravelDate(data.startDate)}
 📅 Duration: ${data.duration} days
 💰 Budget: ${getBudgetLabel(data.budget)}
+🎟️ Group discount: ${groupDiscountLine(data.travelers)}
 
 *Destinations:* ${selectedDestinations}
 
@@ -552,6 +564,15 @@ Please check the customer's email for follow-up.`;
                   {errors.travelers && (
                     <p className="mt-1 text-sm text-red-600">
                       {errors.travelers.message}
+                    </p>
+                  )}
+                  {groupDiscount ? (
+                    <p className="mt-1 text-sm font-semibold text-green-700">
+                      {groupDiscount.label} discount: {groupDiscount.percent}% off your quote
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-gray-600">
+                      Travel together and save: {GROUP_DISCOUNT_SUMMARY}.
                     </p>
                   )}
                 </div>
