@@ -13,6 +13,8 @@ import {
   Flag, Send, MessageCircle, AlertCircle, Tag, Car, Hotel, Phone, CalendarDays,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useBotGuard } from '@/hooks/use-bot-guard';
+import CharCount from './CharCount';
 import {
   VEHICLE_TIERS, HOTEL_TIERS, GROUP_DISCOUNT_SUMMARY, getGroupDiscount,
   type VehicleId, type HotelId,
@@ -120,13 +122,6 @@ const HOTEL_COLORS: Record<HotelId, {
   },
 };
 
-// ─── Promo codes ──────────────────────────────────────────────────────────────
-const PROMO_CODES = {
-  NKS25: { discount: 5, type: 'percentage', description: '5% off your booking' },
-  HES25: { discount: 5, type: 'percentage', description: '5% off your booking' },
-  RVP25: { discount: 5, type: 'percentage', description: '5% off your booking' },
-} as const;
-
 // ─── EmailJS ──────────────────────────────────────────────────────────────────
 const EMAILJS_CONFIG = {
   SERVICE_ID:            import.meta.env.VITE_EMAILJS_SERVICE_ID,
@@ -192,6 +187,8 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
   const watchedCountry   = watch('country');
   const watchedPromoCode = watch('promoCode');
+  const watchedMessage = watch('message');
+  const guard = useBotGuard();
   const watchedPassengers = watch('passengers');
   const filteredCountries = COUNTRIES.filter(c =>
     c.name.toLowerCase().includes(countrySearch.toLowerCase())
@@ -236,25 +233,42 @@ const BookingForm: React.FC<BookingFormProps> = ({
   const combinedFinal      = combinedDiscounted ?? combinedTotal;
 
   // ── promo handlers ────────────────────────────────────────────────────────
-  const handleApplyPromo = () => {
-    setIsCheckingPromo(true);
+  // Codes are checked by the /api/check-promo server function, so the list of
+  // valid codes is never sent to the browser.
+  const handleApplyPromo = async () => {
     const code = getValues('promoCode')?.toUpperCase().trim();
     if (!code) {
       toast({ title: 'Promo Code Required', description: 'Please enter a promo code', variant: 'destructive' });
-      setIsCheckingPromo(false);
       return;
     }
-    setTimeout(() => {
-      const promo = PROMO_CODES[code as keyof typeof PROMO_CODES];
-      if (promo) {
-        setAppliedPromo({ code, ...promo });
-        toast({ title: '🎉 Promo Code Applied!', description: promo.description });
-      } else {
+    setIsCheckingPromo(true);
+    try {
+      const res = await fetch('/api/check-promo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const result: { valid?: boolean; code?: string; percent?: number } = await res.json().catch(() => ({}));
+      if (result.valid && result.code && result.percent) {
+        const description = `${result.percent}% off your booking`;
+        setAppliedPromo({ code: result.code, discount: result.percent, type: 'percentage', description });
+        toast({ title: '🎉 Promo Code Applied!', description });
+      } else if (res.ok || res.status === 400) {
         setAppliedPromo(null);
         toast({ title: 'Invalid Promo Code', description: 'The promo code is not valid', variant: 'destructive' });
+      } else {
+        throw new Error(`check-promo responded ${res.status}`);
       }
+    } catch (err) {
+      console.error('Promo check failed:', err);
+      toast({
+        title: "We couldn't check that code",
+        description: 'Please try again, or mention the code in Special Requests and we will apply it.',
+        variant: 'destructive',
+      });
+    } finally {
       setIsCheckingPromo(false);
-    }, 800);
+    }
   };
 
   const handleRemovePromo = () => {
@@ -383,6 +397,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
   // ── submit handlers ───────────────────────────────────────────────────────
   const handleEmailSubmit = async (data: BookingFormData) => {
+    if (guard.isBot()) { setIsSubmitted(true); return; }
     setIsSubmitting(true);
     try {
       const country = COUNTRIES.find(c => c.code === data.country);
@@ -427,6 +442,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
   };
 
   const handleWhatsAppSubmit = async (data: BookingFormData) => {
+    if (guard.isBot()) { setIsSubmitted(true); return; }
     setIsSubmitting(true);
     try {
       const country = COUNTRIES.find(c => c.code === data.country);
@@ -584,7 +600,8 @@ const BookingForm: React.FC<BookingFormProps> = ({
 
       {/* ════ Body — the dialog owns the scrolling ════ */}
       <div>
-        <CardContent className="pt-5 sm:pt-6 px-4 sm:px-6">
+        <CardContent className="relative pt-5 sm:pt-6 px-4 sm:px-6">
+          {guard.trap}
           <div className="space-y-5 sm:space-y-6">
 
             {/* ════ Vehicle Selector ════ */}
@@ -802,7 +819,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               <label htmlFor="booking-name" className="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
               <div className="relative">
                 <User className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                <Input {...register('name')} id="booking-name" type="text" placeholder="John Doe"
+                <Input {...register('name')} id="booking-name" type="text" maxLength={100} placeholder="John Doe"
                   autoComplete="name" aria-invalid={!!errors.name}
                   className="pl-11 py-6 border-2 placeholder:text-gray-400" />
               </div>
@@ -818,7 +835,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               <label htmlFor="booking-email" className="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                <Input {...register('email')} id="booking-email" type="email" placeholder="john@example.com"
+                <Input {...register('email')} id="booking-email" type="email" maxLength={254} placeholder="john@example.com"
                   autoComplete="email" inputMode="email" aria-invalid={!!errors.email}
                   className="pl-11 py-6 border-2 placeholder:text-gray-400" />
               </div>
@@ -836,7 +853,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
               </label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                <Input {...register('phone')} id="booking-phone" type="tel" placeholder="+44 7000 000000"
+                <Input {...register('phone')} id="booking-phone" type="tel" maxLength={30} placeholder="+44 7000 000000"
                   autoComplete="tel" inputMode="tel" aria-invalid={!!errors.phone}
                   className="pl-11 py-6 border-2 placeholder:text-gray-400" />
               </div>
@@ -968,9 +985,10 @@ const BookingForm: React.FC<BookingFormProps> = ({
               <label htmlFor="booking-message" className="block text-sm font-semibold text-gray-700 mb-2">Special Requests</label>
               <div className="relative">
                 <MessageSquare className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                <Textarea {...register('message')} id="booking-message" placeholder="Any special requirements..."
+                <Textarea {...register('message')} id="booking-message" maxLength={2000} placeholder="Any special requirements..."
                   className="pl-11 min-h-[100px] border-2 resize-none placeholder:text-gray-400 text-base md:text-sm" />
               </div>
+              <CharCount value={watchedMessage} max={2000} />
             </div>
 
             {/* ════ Submit buttons ════ */}

@@ -7,6 +7,7 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/contact";
 const NAV_ITEMS = [
   { label: "Home", to: "/" },
   { label: "Packages", to: "/packages" },
+  { label: "Events", to: "/events" },
   { label: "Gallery", to: "/gallery" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },

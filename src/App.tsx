@@ -12,6 +12,10 @@ import Home from "./pages/Home";
 // is fetched on demand to keep the initial bundle small on mobile.
 const Packages = lazy(() => import("./pages/Packages"));
 const Package7Days = lazy(() => import("./pages/Package7Days"));
+const Events = lazy(() => import("./pages/events/Events"));
+const YogaRetreat = lazy(() => import("./pages/events/YogaRetreat"));
+const Pranavya = lazy(() => import("./pages/events/Pranavya"));
+const BelihuloyaAdventures = lazy(() => import("./pages/events/BelihuloyaAdventures"));
 const Package14Days = lazy(() => import("./pages/Package14Days"));
 const Package21Days = lazy(() => import("./pages/Package21Days"));
 const Gallery = lazy(() => import("./pages/Gallery"));
@@ -49,6 +53,10 @@ const App = () => (
             <Route path="/packages/7-days" element={<Package7Days />} />
             <Route path="/packages/14-days" element={<Package14Days />} />
             <Route path="/packages/21-days" element={<Package21Days />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/events/yoga-retreat" element={<YogaRetreat />} />
+            <Route path="/events/pranavya" element={<Pranavya />} />
+            <Route path="/events/belihuloya-adventures" element={<BelihuloyaAdventures />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />

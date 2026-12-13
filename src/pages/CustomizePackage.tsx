@@ -16,9 +16,16 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useBotGuard } from "@/hooks/use-bot-guard";
+import CharCount from "../components/CharCount";
 import { useSeo } from "../hooks/use-seo";
 import { GROUP_DISCOUNT_SUMMARY, getGroupDiscount } from "../lib/pricing";
 import Header from "../components/Header";
+import ChoiceChips from "../components/ChoiceChips";
+import {
+  ACTIVITIES, ACTIVITY_GROUPS, DESTINATIONS, DESTINATION_GROUPS, namesFor,
+} from "../lib/trip-options";
+import { EVENTS, lowestPrice } from "../lib/events";
 import Footer from "../components/Footer";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -32,9 +39,9 @@ const formatTravelDate = (iso: string) =>
 
 // Validation schema
 const customizationSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email"),
-  phone: z.string().optional(),
+  name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
+  email: z.string().email("Please enter a valid email").max(254, "Email is too long"),
+  phone: z.string().max(30, "Phone number is too long").optional(),
   travelers: z
     .number()
     .min(1, "At least 1 traveler required")
@@ -51,14 +58,15 @@ const customizationSchema = z.object({
     .array(z.string())
     .min(1, "Please select at least one destination"),
   activities: z.array(z.string()).min(1, "Please select at least one activity"),
+  events: z.array(z.string()),
   accommodation: z.enum(["budget", "mid-range", "luxury"], {
     required_error: "Please select accommodation type",
   }),
   transportation: z.enum(["private", "public", "mixed"], {
     required_error: "Please select transportation preference",
   }),
-  dietary: z.string().optional(),
-  specialRequests: z.string().optional(),
+  dietary: z.string().max(200, "Please keep this under 200 characters").optional(),
+  specialRequests: z.string().max(2000, "Please keep this under 2,000 characters").optional(),
 });
 
 // EmailJS Configuration
@@ -109,11 +117,15 @@ const CustomizePackage = () => {
       startDate: "",
       destinations: [],
       activities: [],
+      events: [],
     },
   });
 
   const watchedDestinations = watch("destinations");
   const watchedActivities = watch("activities");
+  const watchedEvents = watch("events");
+  const watchedRequests = watch("specialRequests");
+  const guard = useBotGuard();
   const groupDiscount = getGroupDiscount(Number(watch("travelers")) || 0);
 
   const groupDiscountLine = (travelers: number) => {
@@ -123,27 +135,8 @@ const CustomizePackage = () => {
       : "None";
   };
 
-  const destinations = [
-    { id: "colombo", name: "Colombo", description: "Urban exploration" },
-    { id: "kandy", name: "Kandy", description: "Cultural heritage" },
-    { id: "sigiriya", name: "Sigiriya", description: "Ancient wonders" },
-    { id: "nuwara-eliya", name: "Nuwara Eliya", description: "Hill country" },
-    { id: "galle", name: "Galle", description: "Coastal charm" },
-    { id: "yala", name: "Yala", description: "Wildlife safari" },
-    { id: "ella", name: "Ella", description: "Scenic hikes" },
-    { id: "mirissa", name: "Mirissa", description: "Beach relaxation" },
-  ];
-
-  const activities = [
-    { id: "safari", name: "Wildlife Safari", icon: "🐘" },
-    { id: "cultural", name: "Cultural Sites", icon: "🏛️" },
-    { id: "beach", name: "Beach Activities", icon: "🏖️" },
-    { id: "hiking", name: "Hiking & Trekking", icon: "🥾" },
-    { id: "train", name: "Scenic Train Ride", icon: "🚂" },
-    { id: "cooking", name: "Cooking Class", icon: "👨‍🍳" },
-    { id: "spa", name: "Spa & Wellness", icon: "🧘‍♀️" },
-    { id: "photography", name: "Photography Tour", icon: "📸" },
-  ];
+  const eventNames = (ids: string[]) =>
+    EVENTS.filter((e) => ids?.includes(e.slug)).map((e) => e.title).join(", ") || "None";
 
   const handleDestinationToggle = (destinationId: string) => {
     const current = watchedDestinations || [];
@@ -155,6 +148,11 @@ const CustomizePackage = () => {
     } else {
       setValue("destinations", [...current, destinationId]);
     }
+  };
+
+  const handleEventToggle = (slug: string) => {
+    const current = watchedEvents || [];
+    setValue("events", current.includes(slug) ? current.filter((id) => id !== slug) : [...current, slug]);
   };
 
   const handleActivityToggle = (activityId: string) => {
@@ -197,15 +195,8 @@ const CustomizePackage = () => {
   };
 
   const sendAdminNotification = async (data: any) => {
-    const selectedDestinations = destinations
-      .filter((d) => data.destinations.includes(d.id))
-      .map((d) => d.name)
-      .join(", ");
-
-    const selectedActivities = activities
-      .filter((a) => data.activities.includes(a.id))
-      .map((a) => a.name)
-      .join(", ");
+    const selectedDestinations = namesFor(data.destinations, DESTINATIONS);
+    const selectedActivities = namesFor(data.activities, ACTIVITIES);
 
     const templateParams = {
       to_name: "Ceylon Holiday Trip Team",
@@ -226,6 +217,7 @@ Group discount: ${groupDiscountLine(data.travelers)}
 Phone: ${data.phone || "Not provided"}
 Destinations: ${selectedDestinations}
 Activities: ${selectedActivities}
+Events: ${eventNames(data.events)}
 Accommodation: ${getAccommodationLabel(data.accommodation)}
 Transportation: ${getTransportationLabel(data.transportation)}
 Dietary Restrictions: ${data.dietary || "None"}
@@ -255,15 +247,8 @@ Special Requests: ${data.specialRequests || "None"}
   };
 
   const sendCustomerAutoReply = async (data: any) => {
-    const selectedDestinations = destinations
-      .filter((d) => data.destinations.includes(d.id))
-      .map((d) => d.name)
-      .join(", ");
-
-    const selectedActivities = activities
-      .filter((a) => data.activities.includes(a.id))
-      .map((a) => a.name)
-      .join(", ");
+    const selectedDestinations = namesFor(data.destinations, DESTINATIONS);
+    const selectedActivities = namesFor(data.activities, ACTIVITIES);
 
     const templateParams = {
       to_name: data.name,
@@ -284,6 +269,7 @@ Preferred start date: ${formatTravelDate(data.startDate)}
 Group discount: ${groupDiscountLine(data.travelers)}
 Destinations: ${selectedDestinations}
 Activities: ${selectedActivities}
+Events: ${eventNames(data.events)}
 Accommodation: ${getAccommodationLabel(data.accommodation)}
 Transportation: ${getTransportationLabel(data.transportation)}
 Dietary: ${data.dietary || "None"}
@@ -313,15 +299,8 @@ Special Requests: ${data.specialRequests || "None"}
   };
 
   const sendWhatsAppNotification = (data: any) => {
-    const selectedDestinations = destinations
-      .filter((d) => data.destinations.includes(d.id))
-      .map((d) => d.name)
-      .join(", ");
-
-    const selectedActivities = activities
-      .filter((a) => data.activities.includes(a.id))
-      .map((a) => a.name)
-      .join(", ");
+    const selectedDestinations = namesFor(data.destinations, DESTINATIONS);
+    const selectedActivities = namesFor(data.activities, ACTIVITIES);
 
     const message = `🌴 *NEW CUSTOM TRIP REQUEST* 🌴
 
@@ -341,6 +320,8 @@ Special Requests: ${data.specialRequests || "None"}
 
 *Activities:* ${selectedActivities}
 
+*Events:* ${eventNames(data.events)}
+
 *Additional Preferences:*
 🏨 Accommodation: ${getAccommodationLabel(data.accommodation)}
 🚗 Transportation: ${getTransportationLabel(data.transportation)}
@@ -358,6 +339,7 @@ Please check the customer's email for follow-up.`;
   };
 
   const handleEmailSubmit = async (data: any) => {
+    if (guard.isBot()) { setIsSubmitted(true); return; }
     setIsSubmitting(true);
     setSubmissionMethod("email");
 
@@ -394,6 +376,7 @@ Please check the customer's email for follow-up.`;
   };
 
   const handleWhatsAppSubmit = async (data: any) => {
+    if (guard.isBot()) { setIsSubmitted(true); return; }
     setIsSubmitting(true);
     setSubmissionMethod("whatsapp");
 
@@ -487,7 +470,8 @@ Please check the customer's email for follow-up.`;
 
       <section className="py-16 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
         <div className="max-w-4xl mx-auto px-4">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          <form onSubmit={handleSubmit(onSubmit)} className="relative space-y-8">
+            {guard.trap}
             {/* Personal Information */}
             <div className="bg-white rounded-2xl shadow-lg p-8 animate-fade-in border border-amber-200">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center font-poppins">
@@ -502,6 +486,7 @@ Please check the customer's email for follow-up.`;
                   </label>
                   <input
                     {...register("name")}
+                    maxLength={100}
                     id="custom-name"
                     autoComplete="name"
                     type="text"
@@ -521,6 +506,7 @@ Please check the customer's email for follow-up.`;
                   </label>
                   <input
                     {...register("email")}
+                    maxLength={254}
                     id="custom-email"
                     autoComplete="email" inputMode="email"
                     type="email"
@@ -540,6 +526,7 @@ Please check the customer's email for follow-up.`;
                   </label>
                   <input
                     {...register("phone")}
+                    maxLength={30}
                     id="custom-phone"
                     autoComplete="tel" inputMode="tel"
                     type="tel"
@@ -648,68 +635,68 @@ Please check the customer's email for follow-up.`;
               </div>
 
               {/* Destinations */}
-              <div className="mb-6">
-                <p id="custom-destinations-label" className="block text-sm font-medium text-gray-700 mb-4">
-                  Preferred Destinations *
-                </p>
-                <div role="group" aria-labelledby="custom-destinations-label" className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {destinations.map((destination) => (
-                    <button
-                      key={destination.id}
-                      type="button"
-                      aria-pressed={!!watchedDestinations?.includes(destination.id)}
-                      onClick={() => handleDestinationToggle(destination.id)}
-                      className={`p-4 border-2 rounded-lg text-left transition-all hover:scale-105 ${
-                        watchedDestinations?.includes(destination.id)
-                          ? "border-orange-500 bg-amber-50 text-orange-900"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
-                    >
-                      <h4 className="font-semibold text-sm">
-                        {destination.name}
-                      </h4>
-                      <p className="text-xs text-gray-600 mt-1">
-                        {destination.description}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-                {errors.destinations && (
-                  <p className="mt-2 text-sm text-red-600">
-                    {errors.destinations.message}
-                  </p>
-                )}
+              <div className="mb-8">
+                <ChoiceChips
+                  id="custom-destinations-label"
+                  label="Preferred Destinations *"
+                  groups={DESTINATION_GROUPS}
+                  selected={watchedDestinations || []}
+                  onToggle={handleDestinationToggle}
+                  error={errors.destinations?.message}
+                />
               </div>
 
               {/* Activities */}
-              <div className="mb-6">
-                <p id="custom-activities-label" className="block text-sm font-medium text-gray-700 mb-4">
-                  Preferred Activities *
-                </p>
-                <div role="group" aria-labelledby="custom-activities-label" className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {activities.map((activity) => (
-                    <button
-                      key={activity.id}
-                      type="button"
-                      aria-pressed={!!watchedActivities?.includes(activity.id)}
-                      onClick={() => handleActivityToggle(activity.id)}
-                      className={`p-4 border-2 rounded-lg text-center transition-all hover:scale-105 ${
-                        watchedActivities?.includes(activity.id)
-                          ? "border-orange-500 bg-amber-50 text-orange-900"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
-                    >
-                      <div className="text-2xl mb-2">{activity.icon}</div>
-                      <h4 className="font-semibold text-sm">{activity.name}</h4>
-                    </button>
-                  ))}
-                </div>
-                {errors.activities && (
-                  <p className="mt-2 text-sm text-red-600">
-                    {errors.activities.message}
-                  </p>
-                )}
+              <div className="mb-2">
+                <ChoiceChips
+                  id="custom-activities-label"
+                  label="Preferred Activities *"
+                  groups={ACTIVITY_GROUPS}
+                  selected={watchedActivities || []}
+                  onToggle={handleActivityToggle}
+                  error={errors.activities?.message}
+                />
               </div>
+            </div>
+
+            {/* Events */}
+            <div className="bg-white rounded-2xl shadow-lg p-5 sm:p-8 animate-fade-in border border-amber-200">
+              <h2 className="text-2xl font-bold text-gray-900 font-poppins">Add an event to your trip</h2>
+              <p className="mt-1 mb-6 text-sm text-gray-600">Optional. Pick any that interest you and we'll fit them into your itinerary.</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {EVENTS.map((event) => {
+                  const added = !!watchedEvents?.includes(event.slug);
+                  const from = lowestPrice(event);
+                  return (
+                    <li
+                      key={event.slug}
+                      className={`flex sm:flex-col overflow-hidden rounded-xl border-2 transition-colors ${added ? "border-[#b45309] bg-amber-50" : "border-gray-200 bg-white"}`}
+                    >
+                      <img src={event.image} alt={event.imageAlt} loading="lazy" decoding="async" className="w-28 sm:w-full sm:h-36 shrink-0 object-cover" />
+                      <div className="flex flex-1 flex-col p-3 sm:p-4">
+                        <h3 className="font-bold text-gray-900 leading-snug">{event.title}</h3>
+                        <p className="text-xs text-gray-600 mt-0.5">{event.duration}</p>
+                        <p className="text-sm font-semibold text-gray-900 mt-1">
+                          {from === null ? "Price on request" : `From $${from} per person`}
+                        </p>
+                        <div className="mt-auto pt-3 flex items-center gap-3">
+                          <button
+                            type="button"
+                            aria-pressed={added}
+                            onClick={() => handleEventToggle(event.slug)}
+                            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${added ? "bg-[#b45309] text-white" : "border border-[#b45309] text-[#b45309] hover:bg-amber-50"}`}
+                          >
+                            {added ? "✓ Added" : "Add"}
+                          </button>
+                          <a href={event.path} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-gray-700 underline underline-offset-2 hover:text-[#b45309]">
+                            Details
+                          </a>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
 
             {/* Accommodation & Transportation */}
@@ -778,6 +765,7 @@ Please check the customer's email for follow-up.`;
                   </label>
                   <input
                     {...register("dietary")}
+                    maxLength={200}
                     id="custom-dietary"
                     type="text"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
@@ -791,11 +779,13 @@ Please check the customer's email for follow-up.`;
                   </label>
                   <textarea
                     {...register("specialRequests")}
+                    maxLength={2000}
                     id="custom-requests"
                     rows={4}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors resize-none bg-white text-gray-900"
                     placeholder="Any special requirements, accessibility needs, or additional preferences..."
                   />
+                  <CharCount value={watchedRequests} max={2000} />
                 </div>
               </div>
             </div>

@@ -10,6 +10,8 @@ import {
 import { Button } from "../components/ui/button";
 import { useSeo } from "../hooks/use-seo";
 import { useToast } from "@/hooks/use-toast";
+import { useBotGuard } from "@/hooks/use-bot-guard";
+import CharCount from "../components/CharCount";
 import {
   Mail,
   Phone,
@@ -38,6 +40,7 @@ const Contact = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const guard = useBotGuard();
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -52,6 +55,7 @@ const Contact = () => {
 
   const handleWhatsAppSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (guard.isBot()) { setIsSubmitted(true); return; }
     setIsSubmitting(true);
 
     try {
@@ -263,7 +267,8 @@ const Contact = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6">
-                  <form className="space-y-4">
+                  <form className="relative space-y-4">
+                    {guard.trap}
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
                         <label
@@ -278,6 +283,7 @@ const Contact = () => {
                             type="text"
                             id="name"
                             name="name"
+                            maxLength={100}
                             autoComplete="name"
                             required
                             value={formData.name}
@@ -300,6 +306,7 @@ const Contact = () => {
                             type="email"
                             id="email"
                             name="email"
+                            maxLength={254}
                             autoComplete="email"
                             required
                             value={formData.email}
@@ -325,6 +332,7 @@ const Contact = () => {
                             type="tel"
                             id="phone"
                             name="phone"
+                            maxLength={30}
                             autoComplete="tel"
                             value={formData.phone}
                             onChange={handleChange}
@@ -377,6 +385,7 @@ const Contact = () => {
                       <textarea
                         id="message"
                         name="message"
+                        maxLength={2000}
                         required
                         rows={5}
                         value={formData.message}
@@ -384,6 +393,7 @@ const Contact = () => {
                         className="w-full px-4 py-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] transition-colors resize-vertical bg-white/80"
                         placeholder="Tell us about your dream Sri Lankan adventure..."
                       />
+                      <CharCount value={formData.message} max={2000} />
                     </div>
 
                     {/* WhatsApp Submit Button */}

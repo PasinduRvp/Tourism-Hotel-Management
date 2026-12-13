@@ -100,7 +100,7 @@ const Footer = () => {
               </h3>
               <p className="text-gray-600 mb-6 max-w-md font-light leading-relaxed">
                 Your trusted partner for authentic Sri Lankan experiences. Led by
-                Mr. A in the United Kingdom and Mr. Wimukthi in Sri Lanka, our
+                Mr. S.Pradeep in the United Kingdom and Mr. Wimukthi in Sri Lanka, our
                 agency connects travelers from the UK to the heart of the island.
                 Together, we craft unforgettable journeys that capture the true
                 spirit, culture, and beauty of the Pearl of the Indian Ocean.
@@ -128,6 +128,7 @@ const Footer = () => {
               <ul className="space-y-3">
                 {[
                   { name: "Tour Packages", href: "/packages" },
+                  { name: "Events", href: "/events" },
                   { name: "Photo Gallery", href: "/gallery" },
                   { name: "About Us", href: "/about" },
                   { name: "Build Your Trip", href: "/customize-package" },

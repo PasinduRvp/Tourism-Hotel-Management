@@ -20,7 +20,7 @@ const GalleryPreview = () => {
   const galleryImages = [
     {
       id: 1,
-      src: 'https://images.pexels.com/photos/13391116/pexels-photo-13391116.jpeg?auto=compress&cs=tinysrgb&w=600',
+      src: '/gallery/pexels-13391116.webp',
       alt: 'Sigiriya Rock Fortress',
       category: 'Culture',
       description:
@@ -28,7 +28,7 @@ const GalleryPreview = () => {
     },
     {
       id: 2,
-      src: 'https://images.pexels.com/photos/13410061/pexels-photo-13410061.jpeg?auto=compress&cs=tinysrgb&w=600',
+      src: '/gallery/pexels-13410061.webp',
       alt: 'Elephant Safari',
       category: 'Wildlife',
       description:
@@ -36,7 +36,7 @@ const GalleryPreview = () => {
     },
     {
       id: 3,
-      src: 'https://images.pexels.com/photos/9771342/pexels-photo-9771342.jpeg?auto=compress&cs=tinysrgb&w=600',
+      src: '/gallery/pexels-9771342.webp',
       alt: 'Tea Plantations',
       category: 'Nature',
       description:
@@ -44,7 +44,7 @@ const GalleryPreview = () => {
     },
     {
       id: 4,
-      src: 'https://images.pexels.com/photos/29644514/pexels-photo-29644514.jpeg?auto=compress&cs=tinysrgb&w=600',
+      src: '/gallery/pexels-29644514.webp',
       alt: 'Mirissa Beach',
       category: 'Beaches',
       description:
@@ -52,7 +52,7 @@ const GalleryPreview = () => {
     },
     {
       id: 5,
-      src: 'https://images.pexels.com/photos/14041994/pexels-photo-14041994.jpeg?auto=compress&cs=tinysrgb&w=600',
+      src: '/gallery/pexels-14041994.webp',
       alt: 'Temple of the Tooth',
       category: 'Culture',
       description:
@@ -60,7 +60,7 @@ const GalleryPreview = () => {
     },
     {
       id: 6,
-      src: 'https://images.pexels.com/photos/2597205/pexels-photo-2597205.jpeg?auto=compress&cs=tinysrgb&w=600',
+      src: '/gallery/pexels-2597205.webp',
       alt: 'Ayurvedic Yoga',
       category: 'Mind Relaxation',
       description:

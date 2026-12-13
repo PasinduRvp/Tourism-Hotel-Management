@@ -2,11 +2,11 @@ import { MessageCircle } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { WHATSAPP_URL } from "@/lib/contact";
 
-// Package detail pages have their own sticky Book Now bar in the same corner,
+// Package and event detail pages have their own sticky bar in the same corner,
 // so the floating button stays off them to avoid two overlapping calls to action.
 const WhatsAppButton = () => {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/packages/")) return null;
+  if (pathname.startsWith("/packages/") || pathname.startsWith("/events/")) return null;
 
   return (
     <a

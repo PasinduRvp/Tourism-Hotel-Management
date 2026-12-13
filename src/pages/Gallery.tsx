@@ -101,7 +101,7 @@ const Gallery = () => {
   const galleryImages = [
     {
       id: 1,
-      src: "https://images.pexels.com/photos/13391116/pexels-photo-13391116.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-13391116.webp",
       alt: "Sigiriya Rock Fortress",
       category: "culture",
       featured: true,
@@ -110,7 +110,7 @@ const Gallery = () => {
     },
     {
       id: 2,
-      src: "https://images.pexels.com/photos/13410061/pexels-photo-13410061.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-13410061.webp",
       alt: "Elephant Safari",
       category: "wildlife",
       featured: true,
@@ -119,7 +119,7 @@ const Gallery = () => {
     },
     {
       id: 3,
-      src: "https://images.pexels.com/photos/9771342/pexels-photo-9771342.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-9771342.webp",
       alt: "Tea Plantations",
       category: "nature",
       featured: false,
@@ -128,7 +128,7 @@ const Gallery = () => {
     },
     {
       id: 4,
-      src: "https://images.pexels.com/photos/29644514/pexels-photo-29644514.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-29644514.webp",
       alt: "Mirissa Beach",
       category: "beaches",
       featured: true,
@@ -137,7 +137,7 @@ const Gallery = () => {
     },
     {
       id: 5,
-      src: "https://images.pexels.com/photos/14041994/pexels-photo-14041994.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-14041994.webp",
       alt: "Temple of the Tooth",
       category: "culture",
       featured: false,
@@ -146,7 +146,7 @@ const Gallery = () => {
     },
     {
       id: 6,
-      src: "https://images.pexels.com/photos/2597205/pexels-photo-2597205.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-2597205.webp",
       alt: "Ayurvedic Yoga",
       category: "nature",
       featured: false,
@@ -155,7 +155,7 @@ const Gallery = () => {
     },
     {
       id: 7,
-      src: "https://images.pexels.com/photos/2403209/pexels-photo-2403209.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-2403209.webp",
       alt: "Nine Arch Bridge",
       category: "adventure",
       featured: false,
@@ -164,7 +164,7 @@ const Gallery = () => {
     },
     {
       id: 8,
-      src: "https://images.pexels.com/photos/1365425/pexels-photo-1365425.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-1365425.webp",
       alt: "Mountain Hiking",
       category: "adventure",
       featured: true,
@@ -173,7 +173,7 @@ const Gallery = () => {
     },
     {
       id: 9,
-      src: "https://images.pexels.com/photos/12781426/pexels-photo-12781426.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-12781426.webp",
       alt: "Totus Tower",
       category: "culture",
       featured: false,
@@ -182,7 +182,7 @@ const Gallery = () => {
     },
     {
       id: 10,
-      src: "https://images.pexels.com/photos/34037253/pexels-photo-34037253.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-34037253.webp",
       alt: "Waterfall Adventure",
       category: "adventure",
       featured: false,
@@ -191,7 +191,7 @@ const Gallery = () => {
     },
     {
       id: 11,
-      src: "https://images.pexels.com/photos/221387/pexels-photo-221387.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-221387.webp",
       alt: "Sunset Beach",
       category: "beaches",
       featured: false,
@@ -200,7 +200,7 @@ const Gallery = () => {
     },
     {
       id: 12,
-      src: "https://images.pexels.com/photos/1645028/pexels-photo-1645028.jpeg?auto=compress&cs=tinysrgb&w=600",
+      src: "/gallery/pexels-1645028.webp",
       alt: "Diving & Turtles",
       category: "wildlife",
       featured: true,
