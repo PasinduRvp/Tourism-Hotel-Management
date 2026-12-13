@@ -4,6 +4,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Expand, Users, X 
 import { PARTNER, unitLabel, type EventOption, type EventPhoto } from '@/lib/events';
 
 import { ChooseOptionContext } from './choose-option';
+import Money from '../currency/Money';
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
 
@@ -73,7 +74,7 @@ export const Highlights = ({ items }: { items: Highlight[] }) => (
 
 /* ── Gallery + lightbox ─────────────────────────────────────────────────── */
 
-const Lightbox = ({ photos, index, onClose, onMove }: {
+export const Lightbox = ({ photos, index, onClose, onMove }: {
   photos: EventPhoto[]; index: number; onClose: () => void; onMove: (delta: number) => void;
 }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -286,7 +287,7 @@ export const OptionCards = ({ options, footnote }: { options: EventOption[]; foo
                     <span className="font-bold text-gray-900">Price on request</span>
                   ) : (
                     <>
-                      <span className="text-2xl font-extrabold text-gray-900">${o.price}</span>
+                      <span className="text-2xl font-extrabold text-gray-900"><Money usd={o.price ?? 0} /></span>
                       <span className="block text-xs text-gray-600">{unitLabel(o)}</span>
                     </>
                   )}

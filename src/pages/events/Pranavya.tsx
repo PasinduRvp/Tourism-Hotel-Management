@@ -5,6 +5,7 @@ import {
   BulletList, Faq, Highlights, IncludedList, OptionCards, PartnerCredit, PhotoGallery, Section, Timeline,
 } from '@/components/events/EventBlocks';
 import { useSeo } from '@/hooks/use-seo';
+import { useMoneyText } from '@/components/currency/currency-context';
 import { EVENT_PHOTOS, PRANAVYA, lowestPrice } from '@/lib/events';
 
 const P = EVENT_PHOTOS.pranavya;
@@ -23,6 +24,7 @@ const LOCATIONS = [
 ];
 
 const Pranavya = () => {
+  const moneyText = useMoneyText();
   useSeo({
     title: 'One-Day Pranavya | Yoga & Nature Day in Belihuloya, Sri Lanka',
     description:
@@ -48,7 +50,7 @@ const Pranavya = () => {
         { icon: Users, label: 'Group size', value: 'Minimum 5 people' },
         { icon: Leaf, label: 'Level', value: 'Designed for beginners' },
         { icon: Utensils, label: 'Meals', value: 'Breakfast, snacks, lunch' },
-        { icon: Tag, label: 'Price', value: `From $${lowestPrice(PRANAVYA)} per person` },
+        { icon: Tag, label: 'Price', value: `From ${moneyText(lowestPrice(PRANAVYA) ?? 0)} per person` },
       ]}
     >
       <Section
@@ -144,10 +146,10 @@ const Pranavya = () => {
         <Faq
           items={[
             { q: 'Do I need yoga experience?', a: 'No. Pranavya is designed for beginners, and instructors adapt every session to the group.' },
-            { q: 'What is the minimum group size?', a: 'Five people. If your group is smaller, send an enquiry anyway and we will try to match you with others.' },
+            { q: 'What is the minimum group size?', a: 'Five people. If your group is smaller, send a booking request anyway and we will try to match you with others.' },
             { q: 'How hard is the Bambarakanda hike?', a: 'It is rated beginner level. Wear good walking shoes; the path can be wet near the falls.' },
             { q: 'What should I bring?', a: 'Comfortable clothes you can move in, walking shoes, a water bottle, sunscreen and a light rain jacket.' },
-            { q: 'Can the programme be customised?', a: 'Yes. Tell us what you have in mind in the enquiry and we will design a day for your group.' },
+            { q: 'Can the programme be customised?', a: 'Yes. Tell us what you have in mind in your booking request and we will design a day for your group.' },
             { q: 'What are the booking and cancellation terms?', a: 'We send the full booking and cancellation terms with your quote, before you pay anything.' },
           ]}
         />

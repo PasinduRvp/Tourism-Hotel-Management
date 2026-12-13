@@ -1,14 +1,5 @@
-import React, { useState } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import DayItinerary from '../components/DayItinerary';
-import BookingForm from '../components/BookingForm';
-import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
-import { MapPin, Calendar, Users } from 'lucide-react';
-import { useStickyCta } from '../hooks/use-sticky-cta';
+import PackageLayout from '../components/packages/PackageLayout';
 import { useSeo } from '../hooks/use-seo';
-import GroupOfferChips from '../components/GroupOfferChips';
-import { VEHICLE_TIERS as vehicleTiers, PRICE_GROUPS } from '../lib/pricing';
 
 const TRIP_SCHEMA = {
   '@context': 'https://schema.org',
@@ -28,10 +19,6 @@ const TRIP_SCHEMA = {
 const DAYS = 14;
 
 const Package14Days = () => {
-  const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
-  const [bookingOpen, setBookingOpen] = useState(false);
-  const { anchorRef, showSticky } = useStickyCta<HTMLButtonElement>();
-
   useSeo({
     title: '14 Day Sri Lanka Tour: Complete Island Itinerary | Ceylon Holiday Trip',
     description:
@@ -39,8 +26,6 @@ const Package14Days = () => {
     path: '/packages/14-days',
     jsonLd: TRIP_SCHEMA,
   });
-
-  const openBooking = () => setBookingOpen(true);
 
   const detailedItinerary = [
     {
@@ -192,135 +177,23 @@ const Package14Days = () => {
   ];
 
   return (
-    <div className="min-h-screen pb-20 lg:pb-0">
-      <Header />
-      <main id="main" className="pt-20">
-        {/* Hero Section */}
-        <section className="relative py-12 lg:py-10 bg-gradient-to-r from-orange-300 to-red-400">
-          <div className="absolute inset-0 bg-black/40" />
-          <div className="relative container mx-auto px-4 h-full flex items-center">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-center">
-              <div className="text-white text-center lg:text-left">
-                <h1 className="text-4xl md:text-5xl font-bold font-poppins mb-4">
-                  Complete Sri Lanka
-                </h1>
-                <p className="text-xl md:text-2xl mb-4">
-                  14 Days of Ultimate Discovery
-                </p>
-
-                {/* Vehicle and hotel pricing */}
-                <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 mb-4 inline-block text-left">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                    {PRICE_GROUPS.map((group) => (
-                      <div key={group.title}>
-                        <p className="text-white/80 text-xs uppercase tracking-wider mb-2">{group.title}</p>
-                        <div className="space-y-1">
-                          {group.tiers.map((tier) => (
-                            <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
-                              <span className="flex items-center gap-1.5">
-                                <span>{tier.emoji}</span>
-                                <span className="font-medium">{tier.label}</span>
-                                <span className="text-white/80">${tier.rate}/day</span>
-                              </span>
-                              <span className="font-bold">${tier.rate * DAYS}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-white/80 text-xs mt-3">
-                    Totals for {DAYS} days. Your trip price is one vehicle plus one hotel type.
-                  </p>
-                  <GroupOfferChips />
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">
-                  <div className="flex items-center"><Calendar className="w-5 h-5 mr-2" /><span>14 Days</span></div>
-                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>Any group size</span></div>
-                  <div className="flex items-center"><MapPin className="w-5 h-5 mr-2" /><span>8 Cities</span></div>
-                </div>
-
-                <button
-                  ref={anchorRef}
-                  onClick={openBooking}
-                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
-                >
-                  Book Now
-                </button>
-              </div>
-
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setMapPreviewOpen(true)}
-                  className="w-full max-w-xs sm:max-w-sm h-40 sm:h-48 md:h-56 lg:w-80 lg:h-60 rounded-2xl shadow-2xl overflow-hidden border-4 border-white/20 bg-white/10 cursor-pointer transition-transform duration-300 hover:scale-105 hover:shadow-2xl"
-                >
-                  <img
-                    src="/package images/new14.webp"
-                    alt="14-day Complete Sri Lanka route map"
-                    className="w-full h-full object-contain"
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Package Details */}
-        <section className="py-8 sm:py-12 md:py-16 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-          <div className="container mx-auto px-4">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 font-poppins bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                Complete 14-Day Journey
-              </h2>
-              <DayItinerary days={detailedItinerary} packageColor="accent" />
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-
-      {/* Route Map Preview */}
-      <Dialog open={mapPreviewOpen} onOpenChange={setMapPreviewOpen}>
-        <DialogContent className="max-w-3xl p-2 sm:p-2 bg-background/95 backdrop-blur-sm">
-          <DialogTitle className="sr-only">14-day Complete Sri Lanka route map</DialogTitle>
-          <img
-            src="/package images/new14.webp"
-            alt="14-day Complete Sri Lanka route map"
-            className="w-full max-h-[80vh] object-contain rounded-lg"
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* Sticky mobile booking bar */}
-      <div
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] transition-transform duration-300 ${
-          showSticky ? 'translate-y-0' : 'translate-y-full'
-        }`}
-      >
-        <button
-          onClick={openBooking}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
-        >
-          Book Now
-        </button>
-      </div>
-
-      {/* Booking Form */}
-      <Dialog open={bookingOpen} onOpenChange={setBookingOpen}>
-        <DialogContent className="w-[calc(100vw-1rem)] sm:w-full max-w-2xl p-0 gap-0 max-h-[92vh] overflow-hidden rounded-lg">
-          <DialogTitle className="sr-only">Book the Complete Sri Lanka package</DialogTitle>
-          <div className="max-h-[92vh] overflow-y-auto overscroll-contain">
-            <BookingForm
-              packageName="Complete Sri Lanka"
-              packagePrice={`From $${vehicleTiers[0].rate * DAYS}`}
-              packageDuration="14 Days"
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+    <PackageLayout
+      title='Complete Sri Lanka'
+      tagline='14 Days of Ultimate Discovery'
+      route='Cultural Triangle · Hill country · Yala · South coast'
+      days={DAYS}
+      cities={8}
+      hero={{ src: '/package images/ww.jpg', alt: 'Train crossing a stone bridge in the hill country' }}
+      map={{ src: '/package images/new14.webp', alt: '14-day Complete Sri Lanka route map' }}
+      packageName='Complete Sri Lanka'
+      itinerary={detailedItinerary}
+      highlights={[
+        { title: 'Sigiriya Rock Fortress', text: 'Climb the 5th-century rock fortress at the heart of the Cultural Triangle.', photo: { src: '/package images/aaaaaa.jpg', alt: 'Sigiriya rock fortress and its gardens' } },
+        { title: 'Yala safari', text: 'Morning and evening game drives in leopard country.', photo: { src: '/package images/tt.jpg', alt: 'Two leopards in Yala National Park' } },
+        { title: 'Kandy', text: 'The Temple of the Sacred Tooth in the hill capital.', photo: { src: '/package images/a.jpg', alt: 'Temple of the Sacred Tooth Relic lit up at night' } },
+        { title: 'Galle Fort', text: 'Ramparts, lighthouse and colonial streets on the south coast.', photo: { src: '/package images/cc.jpg', alt: 'Galle lighthouse between palm trees' } },
+      ]}
+    />
   );
 };
 

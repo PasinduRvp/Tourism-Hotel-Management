@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "@/lib/zod-setup";
 import emailjs from "@emailjs/browser";
 import {
   Calendar,
@@ -26,6 +26,7 @@ import {
   ACTIVITIES, ACTIVITY_GROUPS, DESTINATIONS, DESTINATION_GROUPS, namesFor,
 } from "../lib/trip-options";
 import { EVENTS, lowestPrice } from "../lib/events";
+import Money from "../components/currency/Money";
 import Footer from "../components/Footer";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -52,7 +53,7 @@ const customizationSchema = z.object({
     .min(1, "Please choose your preferred start date")
     .refine((d) => d >= todayIso(), "Start date cannot be in the past"),
   budget: z.enum(["budget", "mid-range", "luxury"], {
-    required_error: "Please select a budget range",
+    error: "Please select a budget range",
   }),
   destinations: z
     .array(z.string())
@@ -60,10 +61,10 @@ const customizationSchema = z.object({
   activities: z.array(z.string()).min(1, "Please select at least one activity"),
   events: z.array(z.string()),
   accommodation: z.enum(["budget", "mid-range", "luxury"], {
-    required_error: "Please select accommodation type",
+    error: "Please select accommodation type",
   }),
   transportation: z.enum(["private", "public", "mixed"], {
-    required_error: "Please select transportation preference",
+    error: "Please select transportation preference",
   }),
   dietary: z.string().max(200, "Please keep this under 200 characters").optional(),
   specialRequests: z.string().max(2000, "Please keep this under 2,000 characters").optional(),
@@ -677,7 +678,7 @@ Please check the customer's email for follow-up.`;
                         <h3 className="font-bold text-gray-900 leading-snug">{event.title}</h3>
                         <p className="text-xs text-gray-600 mt-0.5">{event.duration}</p>
                         <p className="text-sm font-semibold text-gray-900 mt-1">
-                          {from === null ? "Price on request" : `From $${from} per person`}
+                          {from === null ? "Price on request" : <>From <Money usd={from} /> per person</>}
                         </p>
                         <div className="mt-auto pt-3 flex items-center gap-3">
                           <button

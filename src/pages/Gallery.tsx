@@ -1,69 +1,232 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import {
-  Camera,
-  Search,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Play,
-  Pause,
-} from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import PageHero from "../components/shared-ui/PageHero";
+import { Section } from "../components/events/EventBlocks";
 import { useSeo } from "../hooks/use-seo";
 
-// Diagonal Slider Component
-const DiagonalSlider = ({ images, onCardClick }) => {
-  const [offset, setOffset] = useState(0);
+type GalleryImage = {
+  id: number;
+  src: string;
+  alt: string;
+  category: string;
+  featured: boolean;
+  description: string;
+};
+
+const CATEGORIES = [
+  { id: "all", label: "All Photos" },
+  { id: "culture", label: "Culture" },
+  { id: "nature", label: "Nature" },
+  { id: "wildlife", label: "Wildlife" },
+  { id: "beaches", label: "Beaches" },
+  { id: "adventure", label: "Adventure" },
+];
+
+const GALLERY_IMAGES: GalleryImage[] = [
+  {
+    id: 1,
+    src: "/gallery/pexels-13391116.webp",
+    alt: "Sigiriya Rock Fortress",
+    category: "culture",
+    featured: true,
+    description:
+      "King Kasyapa built his capital on top of a 200-metre column of rock in the 5th century. The climb passes his frescoes of court women, a mirror-polished wall scrawled with 1,000-year-old graffiti, and giant lion's paws guarding the final staircase.",
+  },
+  {
+    id: 2,
+    src: "/gallery/pexels-13410061.webp",
+    alt: "Elephant Safari",
+    category: "wildlife",
+    featured: true,
+    description:
+      "Sri Lanka holds the highest density of wild elephants in Asia. In Udawalawe and Minneriya they gather in herds of dozens around the reservoirs, and at the height of the dry season the Gathering can bring hundreds together in one place.",
+  },
+  {
+    id: 3,
+    src: "/gallery/pexels-9771342.webp",
+    alt: "Tea Plantations",
+    category: "nature",
+    featured: false,
+    description:
+      "The hill country above 1,200 metres is carpeted in tea bushes clipped flat like green cushions. Pluckers take only the top two leaves and a bud, and the wood-fired factories nearby turn that day's harvest into Ceylon tea within hours.",
+  },
+  {
+    id: 4,
+    src: "/gallery/pexels-29644514.webp",
+    alt: "Mirissa Beach",
+    category: "beaches",
+    featured: true,
+    description:
+      "A wide crescent of golden sand on the south coast, backed by palms and fringed by a reef. It doubles as the island's whale-watching harbour — the continental shelf drops away steeply just offshore, bringing blue whales within reach.",
+  },
+  {
+    id: 5,
+    src: "/gallery/pexels-14041994.webp",
+    alt: "Temple of the Tooth",
+    category: "culture",
+    featured: false,
+    description:
+      "The Sri Dalada Maligawa in Kandy houses a tooth of the Buddha, the most venerated object in the country and once the emblem of the right to rule. Drummers and horn players sound the thevava ceremony three times a day.",
+  },
+  {
+    id: 6,
+    src: "/gallery/pexels-2597205.webp",
+    alt: "Ayurvedic Yoga",
+    category: "nature",
+    featured: false,
+    description:
+      "Ayurveda has been practised on this island for well over two thousand years. Treatments pair yoga and meditation with warm herbal oils, steam baths scented with lemongrass, and diets built around the spices growing outside the door.",
+  },
+  {
+    id: 7,
+    src: "/gallery/pexels-2403209.webp",
+    alt: "Nine Arch Bridge",
+    category: "adventure",
+    featured: false,
+    description:
+      "Built near Ella in 1921 from solid stone and cement without a gram of steel — wartime shortages meant there was none to be had. The 91-metre viaduct curves across a jungle gorge on nine great arches, and the blue train still rumbles over it daily.",
+  },
+  {
+    id: 8,
+    src: "/gallery/pexels-1365425.webp",
+    alt: "Mountain Hiking",
+    category: "adventure",
+    featured: true,
+    description:
+      "The central highlands are made for walking — Ella Rock at dawn above a sea of cloud, the sheer drop at World's End in Horton Plains, or the all-night pilgrimage up Adam's Peak to catch sunrise from the summit.",
+  },
+  {
+    id: 9,
+    src: "/gallery/pexels-12781426.webp",
+    alt: "Lotus Tower",
+    category: "culture",
+    featured: false,
+    description:
+      "The Lotus Tower rises 350 metres over Colombo, the tallest self-supported structure in South Asia. Its petals light up after dark and the observation deck gives the best view there is of the city and the coastline running away on either side.",
+  },
+  {
+    id: 10,
+    src: "/gallery/pexels-34037253.webp",
+    alt: "Waterfall Adventure",
+    category: "adventure",
+    featured: false,
+    description:
+      "The wet hills feed hundreds of waterfalls, from the broad fan of Ravana Falls beside the road at Ella to the 263-metre drop at Bambarakanda. Most have plunge pools at the base, cold enough to be a genuine shock after the climb down.",
+  },
+  {
+    id: 11,
+    src: "/gallery/pexels-221387.webp",
+    alt: "Sunset Beach",
+    category: "beaches",
+    featured: false,
+    description:
+      "The west coast gets the better sunsets, and beaches like Bentota and Negombo deliver them nightly — fishing boats in silhouette, the sky running through every shade of orange, and the sun dropping cleanly into the Indian Ocean.",
+  },
+  {
+    id: 12,
+    src: "/gallery/pexels-1645028.webp",
+    alt: "Diving & Turtles",
+    category: "wildlife",
+    featured: true,
+    description:
+      "Five of the world's seven sea turtle species nest on these shores. Reefs at Hikkaduwa and Pigeon Island put green turtles, parrotfish and hard coral within snorkelling distance of the beach, with wreck dives further out.",
+  },
+];
+
+const FEATURED = GALLERY_IMAGES.filter((image) => image.featured);
+
+const Lightbox = ({
+  images,
+  index,
+  onClose,
+  onMove,
+}: {
+  images: GalleryImage[];
+  index: number;
+  onClose: () => void;
+  onMove: (delta: number) => void;
+}) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const touchX = useRef<number | null>(null);
+  const image = images[index];
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setOffset((prev) => prev - 1);
-    }, 30);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Duplicate images for infinite scroll effect
-  const duplicatedImages = [...images, ...images, ...images];
+    closeRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onMove(1);
+      if (e.key === "ArrowLeft") onMove(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose, onMove]);
 
   return (
-    <div className="relative w-full h-[500px] overflow-hidden">
-      <div
-        className="absolute flex flex-col gap-4"
-        style={{
-          transform: `rotate(15deg) translateY(${offset}px)`,
-          top: "-100px",
-          left: "50%",
-          marginLeft: "-350px", // Fixed: Changed from -150px to -100px for better centering
-        }}
-      >
-        {duplicatedImages.map((image, index) => (
-          <motion.div
-            key={`${image.id}-${index}`}
-            className="w-[280px] h-[180px] rounded-2xl overflow-hidden shadow-2xl cursor-pointer hover:scale-105 transition-transform duration-300" // Slightly smaller for better fit
-            onClick={() => onCardClick(image)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-          >
-            <img loading="lazy" decoding="async"
-              src={image.src}
-              alt={image.alt}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300">
-              <div className="absolute bottom-4 left-4 text-white">
-                <p className="font-semibold text-sm">{image.alt}</p>
-                <p className="text-xs text-white/80 capitalize">
-                  {image.category}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photo: ${image.alt}`}
+      className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white"
+      onTouchStart={(e) => {
+        touchX.current = e.touches[0].clientX;
+      }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        if (Math.abs(dx) > 50) onMove(dx < 0 ? 1 : -1);
+        touchX.current = null;
+      }}
+    >
+      <div className="flex items-center justify-between p-4">
+        <span className="text-sm text-white/80">
+          {index + 1} / {images.length}
+        </span>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close photo viewer"
+          className="rounded-full p-2 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <X className="h-6 w-6" />
+        </button>
+      </div>
+
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-4">
+        <img src={image.src} alt={image.alt} className="max-h-full max-w-full rounded-lg object-contain" />
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => onMove(-1)}
+              aria-label="Previous photo"
+              className="absolute left-2 sm:left-6 rounded-full bg-white/10 p-3 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onMove(1)}
+              aria-label="Next photo"
+              className="absolute right-2 sm:right-6 rounded-full bg-white/10 p-3 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="mx-auto w-full max-w-2xl px-4 pb-6 pt-4 text-center">
+        <p className="text-lg font-semibold font-poppins">{image.alt}</p>
+        <p className="text-xs uppercase tracking-wider text-amber-200">{image.category}</p>
+        <p className="mt-2 max-h-28 overflow-y-auto text-sm leading-relaxed text-white/85">{image.description}</p>
       </div>
     </div>
   );
@@ -71,506 +234,150 @@ const DiagonalSlider = ({ images, onCardClick }) => {
 
 const Gallery = () => {
   useSeo({
-    title: 'Sri Lanka Tour Photo Gallery | Ceylon Holiday Trip',
+    title: "Sri Lanka Tour Photo Gallery | Ceylon Holiday Trip",
     description:
-      'Photographs from our tours across Sri Lanka: ancient cities and temples, hill country tea estates, wildlife safaris and the southern coast.',
-    path: '/gallery',
+      "Photographs from our tours across Sri Lanka: ancient cities and temples, hill country tea estates, wildlife safaris and the southern coast.",
+    path: "/gallery",
   });
 
-  const navigate = useNavigate();
-  const [selectedImage, setSelectedImage] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isVisible, setIsVisible] = useState(false);
-  const galleryRef = useRef(null);
+  // Which list the open lightbox is paging through, and where in it
+  const [viewer, setViewer] = useState<{ list: GalleryImage[]; index: number } | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), 100);
-    return () => clearTimeout(timer);
+  const filteredImages = useMemo(
+    () => GALLERY_IMAGES.filter((image) => selectedCategory === "all" || image.category === selectedCategory),
+    [selectedCategory],
+  );
+
+  const counts = useMemo(() => {
+    const map: Record<string, number> = { all: GALLERY_IMAGES.length };
+    GALLERY_IMAGES.forEach((image) => {
+      map[image.category] = (map[image.category] ?? 0) + 1;
+    });
+    return map;
   }, []);
 
-  const categories = [
-    { id: "all", label: "All Photos" },
-    { id: "culture", label: "Culture" },
-    { id: "nature", label: "Nature" },
-    { id: "wildlife", label: "Wildlife" },
-    { id: "beaches", label: "Beaches" },
-    { id: "adventure", label: "Adventure" },
-  ];
-
-  const galleryImages = [
-    {
-      id: 1,
-      src: "/gallery/pexels-13391116.webp",
-      alt: "Sigiriya Rock Fortress",
-      category: "culture",
-      featured: true,
-      description:
-        "King Kasyapa built his capital on top of a 200-metre column of rock in the 5th century. The climb passes his frescoes of court women, a mirror-polished wall scrawled with 1,000-year-old graffiti, and giant lion's paws guarding the final staircase.",
-    },
-    {
-      id: 2,
-      src: "/gallery/pexels-13410061.webp",
-      alt: "Elephant Safari",
-      category: "wildlife",
-      featured: true,
-      description:
-        "Sri Lanka holds the highest density of wild elephants in Asia. In Udawalawe and Minneriya they gather in herds of dozens around the reservoirs, and at the height of the dry season the Gathering can bring hundreds together in one place.",
-    },
-    {
-      id: 3,
-      src: "/gallery/pexels-9771342.webp",
-      alt: "Tea Plantations",
-      category: "nature",
-      featured: false,
-      description:
-        "The hill country above 1,200 metres is carpeted in tea bushes clipped flat like green cushions. Pluckers take only the top two leaves and a bud, and the wood-fired factories nearby turn that day's harvest into Ceylon tea within hours.",
-    },
-    {
-      id: 4,
-      src: "/gallery/pexels-29644514.webp",
-      alt: "Mirissa Beach",
-      category: "beaches",
-      featured: true,
-      description:
-        "A wide crescent of golden sand on the south coast, backed by palms and fringed by a reef. It doubles as the island's whale-watching harbour — the continental shelf drops away steeply just offshore, bringing blue whales within reach.",
-    },
-    {
-      id: 5,
-      src: "/gallery/pexels-14041994.webp",
-      alt: "Temple of the Tooth",
-      category: "culture",
-      featured: false,
-      description:
-        "The Sri Dalada Maligawa in Kandy houses a tooth of the Buddha, the most venerated object in the country and once the emblem of the right to rule. Drummers and horn players sound the thevava ceremony three times a day.",
-    },
-    {
-      id: 6,
-      src: "/gallery/pexels-2597205.webp",
-      alt: "Ayurvedic Yoga",
-      category: "nature",
-      featured: false,
-      description:
-        "Ayurveda has been practised on this island for well over two thousand years. Treatments pair yoga and meditation with warm herbal oils, steam baths scented with lemongrass, and diets built around the spices growing outside the door.",
-    },
-    {
-      id: 7,
-      src: "/gallery/pexels-2403209.webp",
-      alt: "Nine Arch Bridge",
-      category: "adventure",
-      featured: false,
-      description:
-        "Built near Ella in 1921 from solid stone and cement without a gram of steel — wartime shortages meant there was none to be had. The 91-metre viaduct curves across a jungle gorge on nine great arches, and the blue train still rumbles over it daily.",
-    },
-    {
-      id: 8,
-      src: "/gallery/pexels-1365425.webp",
-      alt: "Mountain Hiking",
-      category: "adventure",
-      featured: true,
-      description:
-        "The central highlands are made for walking — Ella Rock at dawn above a sea of cloud, the sheer drop at World's End in Horton Plains, or the all-night pilgrimage up Adam's Peak to catch sunrise from the summit.",
-    },
-    {
-      id: 9,
-      src: "/gallery/pexels-12781426.webp",
-      alt: "Totus Tower",
-      category: "culture",
-      featured: false,
-      description:
-        "The Lotus Tower rises 350 metres over Colombo, the tallest self-supported structure in South Asia. Its petals light up after dark and the observation deck gives the best view there is of the city and the coastline running away on either side.",
-    },
-    {
-      id: 10,
-      src: "/gallery/pexels-34037253.webp",
-      alt: "Waterfall Adventure",
-      category: "adventure",
-      featured: false,
-      description:
-        "The wet hills feed hundreds of waterfalls, from the broad fan of Ravana Falls beside the road at Ella to the 263-metre drop at Bambarakanda. Most have plunge pools at the base, cold enough to be a genuine shock after the climb down.",
-    },
-    {
-      id: 11,
-      src: "/gallery/pexels-221387.webp",
-      alt: "Sunset Beach",
-      category: "beaches",
-      featured: false,
-      description:
-        "The west coast gets the better sunsets, and beaches like Bentota and Negombo deliver them nightly — fishing boats in silhouette, the sky running through every shade of orange, and the sun dropping cleanly into the Indian Ocean.",
-    },
-    {
-      id: 12,
-      src: "/gallery/pexels-1645028.webp",
-      alt: "Diving & Turtles",
-      category: "wildlife",
-      featured: true,
-      description:
-        "Five of the world's seven sea turtle species nest on these shores. Reefs at Hikkaduwa and Pigeon Island put green turtles, parrotfish and hard coral within snorkelling distance of the beach, with wreck dives further out.",
-    },
-  ];
-
-  const filteredImages = galleryImages.filter((image) => {
-    const matchesCategory =
-      selectedCategory === "all" || image.category === selectedCategory;
-    const matchesSearch = image.alt
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  const featuredImages = galleryImages.filter((image) => image.featured);
-
-  const openLightbox = (image) => {
-    setSelectedImage(image);
-  };
-
-  const closeLightbox = () => {
-    setSelectedImage(null);
-  };
-
-  const navigateImage = (direction) => {
-    if (!selectedImage) return;
-
-    const currentIndex = filteredImages.findIndex(
-      (img) => img.id === selectedImage.id
-    );
-    let newIndex;
-
-    if (direction === "next") {
-      newIndex = (currentIndex + 1) % filteredImages.length;
-    } else {
-      newIndex =
-        (currentIndex - 1 + filteredImages.length) % filteredImages.length;
-    }
-
-    setSelectedImage(filteredImages[newIndex]);
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (!selectedImage) return;
-
-      switch (e.key) {
-        case "ArrowLeft":
-          navigateImage("prev");
-          break;
-        case "ArrowRight":
-          navigateImage("next");
-          break;
-        case "Escape":
-          closeLightbox();
-          break;
-        default:
-          break;
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedImage, filteredImages]);
+  const close = useCallback(() => setViewer(null), []);
+  const move = useCallback(
+    (delta: number) =>
+      setViewer((v) => (v ? { ...v, index: (v.index + delta + v.list.length) % v.list.length } : v)),
+    [],
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
+    <div className="min-h-screen bg-white">
       <Header />
 
       <main id="main">
-      {/* Enhanced Hero Section with Diagonal Slider */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#d4af37]/10 via-transparent to-[#e53e3e]/10" />
-        <div className="absolute top-0 left-0 w-72 h-72 bg-[#d4af37]/5 rounded-full -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#e53e3e]/5 rounded-full translate-x-1/3 translate-y-1/3" />
+        <PageHero
+          eyebrow="Gallery"
+          title="Sri Lanka in pictures"
+          image={{ src: "/gallery/pexels-9771342.webp", alt: "Tea plantations in the Sri Lankan hill country" }}
+          intro={
+            <p>
+              Explore the breathtaking beauty of Sri Lanka through our curated collection of stunning photographs from
+              across the island.
+            </p>
+          }
+        />
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Left Side - Text Content */}
-            <div
-              className={`text-center lg:text-left transition-all duration-1000 ${
-                isVisible ? "animate-fade-in-up" : "opacity-0 translate-y-8"
-              }`}
-            >
-              <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                Photo Gallery
-              </h1>
-
-              <p className="text-xl md:text-2xl text-gray-600 mb-8 leading-relaxed">
-                Explore the breathtaking beauty of Sri Lanka through our curated
-                collection of stunning photographs from across the island.
-              </p>
-
-              <div className="text-center lg:text-left mb-6">
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-[#e53e3e] to-[#d4af37] bg-clip-text text-transparent">
-                  Featured Moments
-                </h2>
-                <p className="text-sm text-gray-500 mt-2 italic">
-                  Lightweight & Fast!
-                </p>
-              </div>
-            </div>
-
-            {/* Right Side - Diagonal Slider */}
-            <div
-              className={`flex justify-center lg:justify-end transition-all duration-1000 ${
-                isVisible ? "animate-fade-in-up" : "opacity-0 translate-y-8"
-              }`}
-              style={{ animationDelay: "300ms" }}
-            >
-              <div className="w-full">
-                <DiagonalSlider
-                  images={featuredImages}
-                  onCardClick={openLightbox}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Gallery Content */}
-      <section ref={galleryRef} className="py-20 bg-transparent">
-        <div className="container mx-auto px-4">
-          {/* Category Filters */}
-          <div
-            className={`flex flex-wrap justify-center gap-4 mb-12 transition-all duration-700 ${
-              isVisible ? "animate-fade-in-up" : "opacity-0 translate-y-8"
-            }`}
-            style={{ animationDelay: "200ms" }}
-          >
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
-                className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 active:scale-95 ${
-                  selectedCategory === category.id
-                    ? "bg-gradient-to-r from-[#b45309] to-[#dc2626] text-white shadow-lg"
-                    : "bg-white text-gray-700 border border-amber-200 hover:border-[#d4af37] shadow-md hover:shadow-lg"
-                }`}
-              >
-                {category.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Main Gallery Grid */}
-          <div
-            className={`transition-all duration-1000 ${
-              isVisible ? "animate-fade-in-up" : "opacity-0 translate-y-8"
-            }`}
-            style={{ animationDelay: "800ms" }}
-          >
-            <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-              All Photos
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredImages.map((image, index) => (
-                <div
-                  key={image.id}
-                  className={`relative group cursor-pointer overflow-hidden rounded-2xl border border-amber-200 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 ${
-                    isVisible ? "animate-fade-in-up" : "opacity-0 translate-y-8"
-                  }`}
-                  style={{ animationDelay: `${1000 + index * 50}ms` }}
-                  onClick={() => openLightbox(image)}
+        <Section eyebrow="Featured moments" title="Highlights from the island" tone="sand">
+          <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
+            {FEATURED.map((image, i) => (
+              <li key={image.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-[31%]">
+                <button
+                  type="button"
+                  onClick={() => setViewer({ list: FEATURED, index: i })}
+                  aria-label={`Open photo: ${image.alt}`}
+                  className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
                 >
-                  <img loading="lazy" decoding="async"
+                  <img
                     src={image.src}
-                    alt={image.alt}
-                    className="w-full h-48 object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
-                  <div className="absolute bottom-4 left-4 text-white opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
-                    <p className="font-semibold">{image.alt}</p>
-                    <p className="text-xs text-white/80 capitalize">
-                      {image.category}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-12 text-left text-white">
+                    <span className="block font-semibold font-poppins">{image.alt}</span>
+                    <span className="block text-xs uppercase tracking-wider text-amber-200">{image.category}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section eyebrow="All photos" title="Browse by theme">
+          <div
+            role="group"
+            aria-label="Filter photos by theme"
+            className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0"
+          >
+            {CATEGORIES.map((category) => {
+              const active = selectedCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2 ${
+                    active ? "bg-gray-900 text-white" : "border border-gray-200 bg-white text-gray-700 hover:border-gray-400"
+                  }`}
+                >
+                  {category.label}
+                  <span className={`ml-1.5 ${active ? "text-white/70" : "text-gray-400"}`}>{counts[category.id] ?? 0}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* No Results */}
-          {filteredImages.length === 0 && (
-            <div
-              className={`text-center py-20 transition-all duration-700 ${
-                isVisible ? "animate-fade-in-up" : "opacity-0 translate-y-8"
-              }`}
-            >
-              <div className="text-gray-600 text-xl mb-6">
-                📷 No photos found matching your criteria.
-              </div>
+          {filteredImages.length > 0 ? (
+            <ul className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
+              {filteredImages.map((image, i) => (
+                <li key={image.id} className="mb-3 break-inside-avoid sm:mb-4">
+                  <button
+                    type="button"
+                    onClick={() => setViewer({ list: filteredImages, index: i })}
+                    aria-label={`Open photo: ${image.alt}`}
+                    className="group relative block w-full overflow-hidden rounded-2xl bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
+                  >
+                    <img
+                      src={image.src}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-left text-white sm:opacity-0 sm:transition-opacity sm:duration-300 sm:group-hover:opacity-100">
+                      <span className="block text-sm font-semibold leading-snug">{image.alt}</span>
+                    </span>
+                    <span className="absolute right-2 top-2 hidden rounded-full bg-white/90 p-1.5 text-gray-900 opacity-0 transition-opacity group-hover:opacity-100 sm:block">
+                      <Expand className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="py-16 text-center">
+              <p className="mb-6 text-lg text-gray-600">No photos in this theme yet.</p>
               <button
-                onClick={() => {
-                  setSelectedCategory("all");
-                  setSearchTerm("");
-                }}
-                className="px-6 py-3 border-2 border-[#e53e3e] text-[#e53e3e] hover:bg-gradient-to-r hover:from-[#b45309] hover:to-[#dc2626] hover:text-white rounded-xl transition-all duration-300 font-medium"
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className="rounded-xl border-2 border-[#b45309] px-6 py-3 font-semibold text-[#b45309] hover:bg-amber-50"
               >
-                Show All Photos
+                Show all photos
               </button>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* Enhanced Lightbox Modal */}
-      {selectedImage && (
-        <div
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
-          onClick={closeLightbox}
-        >
-          <div className="relative max-w-6xl max-h-full w-full h-full flex items-center justify-center">
-            <div className="relative max-w-4xl max-h-full w-full h-full flex items-center justify-center">
-              <img loading="lazy" decoding="async"
-                src={selectedImage.src}
-                alt={selectedImage.alt}
-                className="max-w-full max-h-full object-contain rounded-lg animate-fade-in-scale"
-              />
-
-              {/* Image Info */}
-              <div
-                className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-black/70 backdrop-blur-sm text-white p-4 rounded-xl animate-fade-in-up"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <p className="font-semibold text-lg text-center">
-                  {selectedImage.alt}
-                </p>
-                <p className="text-white/70 text-xs text-center capitalize">
-                  {selectedImage.category}
-                </p>
-                {selectedImage.description && (
-                  <p className="mt-2 text-sm text-white/85 text-center leading-relaxed">
-                    {selectedImage.description}
-                  </p>
-                )}
-              </div>
-
-              {/* Navigation Arrows */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateImage("prev");
-                }}
-                className="absolute left-4 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12 p-0 transition-all duration-300 hover:scale-110 animate-fade-in-left flex items-center justify-center"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateImage("next");
-                }}
-                className="absolute right-4 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12 p-0 transition-all duration-300 hover:scale-110 animate-fade-in-right flex items-center justify-center"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-
-              {/* Close Button */}
-              <button
-                onClick={closeLightbox}
-                className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white rounded-full w-12 h-12 p-0 transition-all duration-300 hover:scale-110 animate-fade-in-up flex items-center justify-center"
-              >
-                <X className="w-6 h-6" />
-              </button>
-
-              {/* Image Counter */}
-              <div className="absolute top-4 left-4 bg-black/50 backdrop-blur-sm text-white px-3 py-2 rounded-full text-sm animate-fade-in-up">
-                {filteredImages.findIndex(
-                  (img) => img.id === selectedImage.id
-                ) + 1}{" "}
-                / {filteredImages.length}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        </Section>
       </main>
 
       <Footer />
 
-      <style>
-        {`
-          @keyframes fadeInUp {
-            from {
-              opacity: 0;
-              transform: translateY(30px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-
-          @keyframes fadeInScale {
-            from {
-              opacity: 0;
-              transform: scale(0.9);
-            }
-            to {
-              opacity: 1;
-              transform: scale(1);
-            }
-          }
-
-          @keyframes fadeIn {
-            from {
-              opacity: 0;
-            }
-            to {
-              opacity: 1;
-            }
-          }
-
-          @keyframes fadeInLeft {
-            from {
-              opacity: 0;
-              transform: translateX(-20px);
-            }
-            to {
-              opacity: 1;
-              transform: translateX(0);
-            }
-          }
-
-          @keyframes fadeInRight {
-            from {
-              opacity: 0;
-              transform: translateX(20px);
-            }
-            to {
-              opacity: 1;
-              transform: translateX(0);
-            }
-          }
-
-          .animate-fade-in-up {
-            animation: fadeInUp 0.6s ease-out forwards;
-          }
-
-          .animate-fade-in-scale {
-            animation: fadeInScale 0.5s ease-out forwards;
-          }
-
-          .animate-fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
-          }
-
-          .animate-fade-in-left {
-            animation: fadeInLeft 0.4s ease-out forwards;
-          }
-
-          .animate-fade-in-right {
-            animation: fadeInRight 0.4s ease-out forwards;
-          }
-
-          @media (prefers-reduced-motion: reduce) {
-            * {
-              animation-duration: 0.01ms !important;
-              animation-iteration-count: 1 !important;
-              transition-duration: 0.01ms !important;
-            }
-          }
-        `}
-      </style>
+      {viewer && <Lightbox images={viewer.list} index={viewer.index} onClose={close} onMove={move} />}
     </div>
   );
 };

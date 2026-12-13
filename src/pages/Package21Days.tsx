@@ -1,14 +1,5 @@
-import React, { useState } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import DayItinerary from '../components/DayItinerary';
-import BookingForm from '../components/BookingForm';
-import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
-import { MapPin, Calendar, Users } from 'lucide-react';
-import { useStickyCta } from '../hooks/use-sticky-cta';
+import PackageLayout from '../components/packages/PackageLayout';
 import { useSeo } from '../hooks/use-seo';
-import GroupOfferChips from '../components/GroupOfferChips';
-import { VEHICLE_TIERS as vehicleTiers, PRICE_GROUPS } from '../lib/pricing';
 
 const TRIP_SCHEMA = {
   '@context': 'https://schema.org',
@@ -28,10 +19,6 @@ const TRIP_SCHEMA = {
 const DAYS = 21;
 
 const Package21Days = () => {
-  const [mapPreviewOpen, setMapPreviewOpen] = useState(false);
-  const [bookingOpen, setBookingOpen] = useState(false);
-  const { anchorRef, showSticky } = useStickyCta<HTMLButtonElement>();
-
   useSeo({
     title: '21 Day Sri Lanka Tour: Ultimate Grand Itinerary | Ceylon Holiday Trip',
     description:
@@ -39,8 +26,6 @@ const Package21Days = () => {
     path: '/packages/21-days',
     jsonLd: TRIP_SCHEMA,
   });
-
-  const openBooking = () => setBookingOpen(true);
 
   const detailedItinerary = [
     {
@@ -359,135 +344,23 @@ const Package21Days = () => {
   ];
 
   return (
-    <div className="min-h-screen pb-20 lg:pb-0">
-      <Header />
-      <main id="main" className="pt-20">
-        {/* Hero Section */}
-        <section className="relative py-12 lg:py-10 bg-gradient-to-r from-orange-300 to-red-400">
-          <div className="absolute inset-0 bg-black/40" />
-          <div className="relative container mx-auto px-4 h-full flex items-center">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-center">
-              <div className="text-white text-center lg:text-left">
-                <h1 className="text-4xl md:text-5xl font-bold font-poppins mb-4">
-                  Ultimate Sri Lanka
-                </h1>
-                <p className="text-xl md:text-2xl mb-4">
-                  21 Days of Complete Discovery
-                </p>
-
-                {/* Vehicle and hotel pricing */}
-                <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 mb-4 inline-block text-left">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                    {PRICE_GROUPS.map((group) => (
-                      <div key={group.title}>
-                        <p className="text-white/80 text-xs uppercase tracking-wider mb-2">{group.title}</p>
-                        <div className="space-y-1">
-                          {group.tiers.map((tier) => (
-                            <div key={tier.label} className="flex items-center justify-between gap-6 text-sm">
-                              <span className="flex items-center gap-1.5">
-                                <span>{tier.emoji}</span>
-                                <span className="font-medium">{tier.label}</span>
-                                <span className="text-white/80">${tier.rate}/day</span>
-                              </span>
-                              <span className="font-bold">${tier.rate * DAYS}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-white/80 text-xs mt-3">
-                    Totals for {DAYS} days. Your trip price is one vehicle plus one hotel type.
-                  </p>
-                  <GroupOfferChips />
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">
-                  <div className="flex items-center"><Calendar className="w-5 h-5 mr-2" /><span>21 Days</span></div>
-                  <div className="flex items-center"><Users className="w-5 h-5 mr-2" /><span>Any group size</span></div>
-                  <div className="flex items-center"><MapPin className="w-5 h-5 mr-2" /><span>9 Cities</span></div>
-                </div>
-
-                <button
-                  ref={anchorRef}
-                  onClick={openBooking}
-                  className="mt-6 sm:mt-8 px-8 py-3 bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow duration-300 w-full sm:w-auto"
-                >
-                  Book Now
-                </button>
-              </div>
-
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setMapPreviewOpen(true)}
-                  className="w-full max-w-xs sm:max-w-sm h-40 sm:h-48 md:h-56 lg:w-80 lg:h-60 rounded-2xl shadow-2xl overflow-hidden border-4 border-white/20 bg-white/10 cursor-pointer transition-transform duration-300 hover:scale-105 hover:shadow-2xl"
-                >
-                  <img
-                    src="/package images/new21.webp"
-                    alt="21-day Ultimate Sri Lanka route map"
-                    className="w-full h-full object-contain"
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Package Details */}
-        <section className="py-8 sm:py-12 md:py-16 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-          <div className="container mx-auto px-4">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 font-poppins bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                Complete 21-Day Adventure
-              </h2>
-              <DayItinerary days={detailedItinerary} packageColor="accent" />
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-
-      {/* Route Map Preview */}
-      <Dialog open={mapPreviewOpen} onOpenChange={setMapPreviewOpen}>
-        <DialogContent className="max-w-3xl p-2 sm:p-2 bg-background/95 backdrop-blur-sm">
-          <DialogTitle className="sr-only">21-day Ultimate Sri Lanka route map</DialogTitle>
-          <img
-            src="/package images/new21.webp"
-            alt="21-day Ultimate Sri Lanka route map"
-            className="w-full max-h-[80vh] object-contain rounded-lg"
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* Sticky mobile booking bar */}
-      <div
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] transition-transform duration-300 ${
-          showSticky ? 'translate-y-0' : 'translate-y-full'
-        }`}
-      >
-        <button
-          onClick={openBooking}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-700 text-white font-semibold shadow-lg active:scale-[0.99] transition-transform"
-        >
-          Book Now
-        </button>
-      </div>
-
-      {/* Booking Form */}
-      <Dialog open={bookingOpen} onOpenChange={setBookingOpen}>
-        <DialogContent className="w-[calc(100vw-1rem)] sm:w-full max-w-2xl p-0 gap-0 max-h-[92vh] overflow-hidden rounded-lg">
-          <DialogTitle className="sr-only">Book the Ultimate Sri Lanka package</DialogTitle>
-          <div className="max-h-[92vh] overflow-y-auto overscroll-contain">
-            <BookingForm
-              packageName="Ultimate Sri Lanka"
-              packagePrice={`From $${vehicleTiers[0].rate * DAYS}`}
-              packageDuration="21 Days"
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+    <PackageLayout
+      title='Ultimate Sri Lanka'
+      tagline='21 Days of Complete Discovery'
+      route='Ancient cities · Hill country · Yala · South & west coast'
+      days={DAYS}
+      cities={9}
+      hero={{ src: '/package images/et.jpg', alt: 'Nine Arches Bridge in the hills near Ella' }}
+      map={{ src: '/package images/new21.webp', alt: '21-day Ultimate Sri Lanka route map' }}
+      packageName='Ultimate Sri Lanka'
+      itinerary={detailedItinerary}
+      highlights={[
+        { title: 'Anuradhapura', text: 'Walk the sacred city, Sri Lanka\'s first ancient capital.', photo: { src: '/package images/mm.jpg', alt: 'Temple steps and lotus offerings in Anuradhapura' } },
+        { title: 'Sigiriya Rock Fortress', text: 'Climb past the giant lion\'s paws to the summit palace.', photo: { src: '/package images/sd.jpg', alt: 'The lion\'s paws staircase at Sigiriya' } },
+        { title: 'Nine Arches Bridge', text: 'Hill-country views on the scenic train route to Ella.', photo: { src: '/package images/aaaa.jpg', alt: 'Train crossing the Nine Arches Bridge' } },
+        { title: 'Ravana Falls & Ella Rock', text: 'Waterfalls and a sunrise summit hike around Ella.', photo: { src: '/package images/gg.jpg', alt: 'Ravana Falls near Ella' } },
+      ]}
+    />
   );
 };
 

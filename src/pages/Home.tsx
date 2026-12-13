@@ -1,10 +1,11 @@
-import React from 'react';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
 import PackagesPreview from '../components/PackagesPreview';
 import GalleryPreview from '../components/GalleryPreview';
 import Footer from '../components/Footer';
 import { useSeo } from '../hooks/use-seo';
+import { EventsTeaser, HomeFaq, WhyTravelWithUs } from '../components/home/HomeSections';
+import ReviewsCarousel from '../components/home/ReviewsCarousel';
 
 const AGENCY_SCHEMA = {
   '@context': 'https://schema.org',
@@ -38,7 +39,11 @@ const Home = () => {
       <main id="main">
         <Hero />
         <PackagesPreview />
+        <WhyTravelWithUs />
+        <EventsTeaser />
+        <ReviewsCarousel />
         <GalleryPreview />
+        <HomeFaq />
       </main>
       <Footer />
     </div>

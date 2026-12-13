@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { z } from '@/lib/zod-setup';
 import emailjs from '@emailjs/browser';
 import { AlertCircle, CheckCircle, MessageCircle, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useBotGuard } from '@/hooks/use-bot-guard';
 import CharCount from '../CharCount';
+import Money from '../currency/Money';
+import { useMoneyText } from '../currency/currency-context';
 import { EMAIL, WHATSAPP_URL } from '@/lib/contact';
 import { estimateTotal, unitLabel, type EventOption, type EventSummary } from '@/lib/events';
 
@@ -32,6 +34,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
   const [sending, setSending] = useState<'email' | 'whatsapp' | null>(null);
   const [sent, setSent] = useState(false);
   const guard = useBotGuard();
+  const moneyText = useMoneyText();
 
   const schema = useMemo(
     () =>
@@ -40,7 +43,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
           optionId: z.string().min(1, 'Please choose an option'),
           date: z.string().min(1, 'Please choose your preferred date')
             .refine((d) => d >= todayIso(), 'Date cannot be in the past'),
-          people: z.number({ invalid_type_error: 'Please enter the number of participants' })
+          people: z.number({ error: 'Please enter the number of participants' })
             .int().min(1, 'At least 1 participant').max(50, 'For more than 50 people, please contact us'),
           name: z.string().min(2, 'Name must be at least 2 characters').max(100),
           email: z.string().email('Please enter a valid email').max(254),
@@ -51,7 +54,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
           const option = event.options.find((o) => o.id === data.optionId);
           if (option?.minPeople && data.people < option.minPeople) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               path: ['people'],
               message: `This programme needs at least ${option.minPeople} participants`,
             });
@@ -165,7 +168,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
     } catch (err) {
       console.error('EmailJS Error:', err);
       toast({
-        title: "We couldn't send your enquiry",
+        title: "We couldn't send your request",
         description: `Something went wrong at our end. Please use WhatsApp instead, or email ${EMAIL} and we will reply shortly.`,
         variant: 'destructive',
       });
@@ -179,7 +182,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
     setSending('whatsapp');
     const { optionText, priceText } = describe(data);
     const msg = [
-      `*🌿 Event enquiry — Ceylon Holiday Trip*`,
+      `*🌿 Event booking request — Ceylon Holiday Trip*`,
       ``,
       `*Event:* ${event.title}`,
       `*Option:* ${optionText}`,
@@ -203,7 +206,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
     return (
       <div className="text-center py-10" role="status">
         <CheckCircle className="w-14 h-14 text-green-600 mx-auto mb-4" />
-        <h3 className="text-2xl font-bold text-gray-900 font-poppins">Enquiry sent</h3>
+        <h3 className="text-2xl font-bold text-gray-900 font-poppins">Request sent</h3>
         <p className="text-gray-600 mt-2 max-w-md mx-auto">
           Thank you. We'll confirm availability and the final price within 24 hours.
         </p>
@@ -212,7 +215,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
           onClick={() => setSent(false)}
           className="mt-6 px-6 py-3 rounded-xl font-semibold text-[#b45309] border-2 border-[#b45309] hover:bg-amber-50"
         >
-          Send another enquiry
+          Send another request
         </button>
       </div>
     );
@@ -240,14 +243,14 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
                 singleGroup ? (
                   opts.map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.name}{o.price !== null ? ` — $${o.price} ${unitLabel(o)}` : ''}
+                      {o.name}{o.price !== null ? ` — ${moneyText(o.price)} ${unitLabel(o)}` : ''}
                     </option>
                   ))
                 ) : (
                   <optgroup key={group} label={group}>
                     {opts.map((o) => (
                       <option key={o.id} value={o.id}>
-                        {o.name}{o.price !== null ? ` — $${o.price} ${unitLabel(o)}` : ''}
+                        {o.name}{o.price !== null ? ` — ${moneyText(o.price)} ${unitLabel(o)}` : ''}
                       </option>
                     ))}
                   </optgroup>
@@ -315,11 +318,11 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
           <p className="text-lg font-bold text-gray-900">Price on request</p>
         ) : estimate ? (
           <p className="text-gray-700">
-            <span className="text-2xl font-extrabold text-[#b45309]">${estimate.total}</span>
+            <span className="text-2xl font-extrabold text-[#b45309]"><Money usd={estimate.total} /></span>
             <span className="ml-2 text-sm">{estimate.breakdown}</span>
           </p>
         ) : (
-          <p className="text-gray-700">${option.price} {unitLabel(option)}. Enter participants for a total.</p>
+          <p className="text-gray-700"><Money usd={option.price} /> {unitLabel(option)}. Enter participants for a total.</p>
         )}
         <p className="mt-1 text-xs text-gray-600">We confirm availability and the final price when we reply.</p>
       </div>

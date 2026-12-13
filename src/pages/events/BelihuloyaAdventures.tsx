@@ -5,6 +5,8 @@ import {
   BulletList, Faq, Highlights, OptionCards, PhotoGallery, Section, Tabs,
 } from '@/components/events/EventBlocks';
 import { useSeo } from '@/hooks/use-seo';
+import { useMoneyText } from '@/components/currency/currency-context';
+import Money from '@/components/currency/Money';
 import {
   BELIHULOYA_ADVENTURES, BELIHULOYA_STAYS, CAMPING_INCLUDES, EVENT_PHOTOS, HIKING_INCLUDES,
   lowestPrice, optionsIn, type EventPhoto,
@@ -24,6 +26,7 @@ const TabIntro = ({ photo, title, children }: { photo: EventPhoto; title: string
 );
 
 const BelihuloyaAdventures = () => {
+  const moneyText = useMoneyText();
   useSeo({
     title: 'Belihuloya Adventures | Hiking, Camping, Jeep Safari & Kayaking',
     description:
@@ -49,7 +52,7 @@ const BelihuloyaAdventures = () => {
         { icon: MapPin, label: 'Location', value: 'Belihuloya' },
         { icon: Gauge, label: 'Level', value: 'Beginner to pro' },
         { icon: BedDouble, label: 'Stays', value: '12 hotels, budget to luxury' },
-        { icon: Tag, label: 'Price', value: `From $${lowestPrice(E)} per person` },
+        { icon: Tag, label: 'Price', value: `From ${moneyText(lowestPrice(E) ?? 0)} per person` },
       ]}
     >
       <Section
@@ -76,7 +79,7 @@ const BelihuloyaAdventures = () => {
         id="options"
         eyebrow="Choose your adventure"
         title="Activities and prices"
-        intro={<p>Tap <strong>Choose</strong> on any option to add it to your enquiry. You can mention extra activities in your message.</p>}
+        intro={<p>Tap <strong>Choose</strong> on any option to add it to your booking request. You can mention extra activities in your message.</p>}
         tone="sand"
       >
         <Tabs
@@ -138,7 +141,7 @@ const BelihuloyaAdventures = () => {
               content: (
                 <>
                   <TabIntro photo={P.stays} title="Where to stay in Belihuloya">
-                    <p>Bed and breakfast, price per room per night. Mention your choice in the enquiry and we'll book it with your adventure.</p>
+                    <p>Bed and breakfast, price per room per night. Mention your choice in your booking request and we'll book it with your adventure.</p>
                   </TabIntro>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                     {BELIHULOYA_STAYS.map((tier) => (
@@ -149,7 +152,7 @@ const BelihuloyaAdventures = () => {
                             <li key={h.name} className="flex items-center justify-between gap-3 py-2.5">
                               <span className="text-gray-800">{h.name}</span>
                               <span className="font-semibold text-gray-900 whitespace-nowrap">
-                                {h.price === null ? 'On request' : `$${h.price}`}
+                                {h.price === null ? 'On request' : <Money usd={h.price} />}
                               </span>
                             </li>
                           ))}
@@ -172,7 +175,7 @@ const BelihuloyaAdventures = () => {
         <Faq
           items={[
             { q: 'Which activities suit beginners?', a: 'The Bambarakanda Waterfall Hunt hike and the Wali Wanguwa camp, which you can reach by vehicle. Kayaking needs no experience.' },
-            { q: 'How is the mountain safari priced?', a: 'Per jeep, for up to 8 people. A group of 10 needs two jeeps; the enquiry form works this out for you.' },
+            { q: 'How is the mountain safari priced?', a: 'Per jeep, for up to 8 people. A group of 10 needs two jeeps; the booking form works this out for you.' },
             { q: 'Can I combine activities and a stay?', a: 'Yes. Choose your main activity, then list anything else, including a hotel, in your message. We will send one quote for everything.' },
             { q: 'What should I bring?', a: 'Walking shoes, comfortable clothes, a water bottle, sunscreen and a light rain jacket. For camping, a warm layer for the night.' },
             { q: 'What are the booking and cancellation terms?', a: 'We send the full booking and cancellation terms with your quote, before you pay anything.' },

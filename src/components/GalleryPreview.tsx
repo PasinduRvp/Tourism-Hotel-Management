@@ -1,227 +1,114 @@
-import React, { useState } from 'react';
-import { Camera, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { Camera } from 'lucide-react';
+import { Lightbox, Section } from './events/EventBlocks';
+import HomeCard, { SeeAllLink } from './home/HomeCard';
 
+const PHOTOS = [
+  {
+    src: '/gallery/pexels-13391116.webp',
+    title: 'Sigiriya Rock Fortress',
+    category: 'Culture',
+    text: "King Kasyapa built his capital on top of a 200-metre column of rock in the 5th century, guarded by giant lion's paws at the final staircase.",
+  },
+  {
+    src: '/gallery/pexels-13410061.webp',
+    title: 'Elephant Safari',
+    category: 'Wildlife',
+    text: 'Sri Lanka holds the highest density of wild elephants in Asia. In Udawalawe and Minneriya they gather in herds around the reservoirs.',
+  },
+  {
+    src: '/gallery/pexels-9771342.webp',
+    title: 'Tea Plantations',
+    category: 'Nature',
+    text: "Above 1,200 metres the hills are carpeted in tea. Pluckers take only the top two leaves and a bud, and nearby factories turn the day's harvest into Ceylon tea.",
+  },
+  {
+    src: '/gallery/pexels-29644514.webp',
+    title: 'Mirissa Beach',
+    category: 'Beaches',
+    text: "A crescent of golden sand on the south coast that doubles as the island's whale-watching harbour.",
+  },
+  {
+    src: '/gallery/pexels-14041994.webp',
+    title: 'Temple of the Tooth',
+    category: 'Culture',
+    text: 'The Sri Dalada Maligawa in Kandy houses a tooth of the Buddha, honoured with drummers three times a day.',
+  },
+  {
+    src: '/gallery/pexels-2597205.webp',
+    title: 'Ayurvedic Yoga',
+    category: 'Wellness',
+    text: 'Ayurveda has been practised here for over two thousand years, pairing yoga and meditation with warm herbal oils.',
+  },
+];
 
-  
-
-
-interface GalleryImage {
-  id: number;
-  src: string;
-  alt: string;
-  category: string;
-  description: string;
-}
+const LIGHTBOX_PHOTOS = PHOTOS.map((p) => ({ src: p.src, alt: `${p.title}: ${p.text}` }));
 
 const GalleryPreview = () => {
-  const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
-
-  const galleryImages = [
-    {
-      id: 1,
-      src: '/gallery/pexels-13391116.webp',
-      alt: 'Sigiriya Rock Fortress',
-      category: 'Culture',
-      description:
-        "King Kasyapa built his capital on top of a 200-metre column of rock in the 5th century. The climb passes his frescoes of court women, a mirror-polished wall scrawled with 1,000-year-old graffiti, and giant lion's paws guarding the final staircase.",
-    },
-    {
-      id: 2,
-      src: '/gallery/pexels-13410061.webp',
-      alt: 'Elephant Safari',
-      category: 'Wildlife',
-      description:
-        'Sri Lanka holds the highest density of wild elephants in Asia. In Udawalawe and Minneriya they gather in herds of dozens around the reservoirs, and at the height of the dry season the Gathering can bring hundreds together in one place.',
-    },
-    {
-      id: 3,
-      src: '/gallery/pexels-9771342.webp',
-      alt: 'Tea Plantations',
-      category: 'Nature',
-      description:
-        "The hill country above 1,200 metres is carpeted in tea bushes clipped flat like green cushions. Pluckers take only the top two leaves and a bud, and the wood-fired factories nearby turn that day's harvest into Ceylon tea within hours.",
-    },
-    {
-      id: 4,
-      src: '/gallery/pexels-29644514.webp',
-      alt: 'Mirissa Beach',
-      category: 'Beaches',
-      description:
-        "A wide crescent of golden sand on the south coast, backed by palms and fringed by a reef. It doubles as the island's whale-watching harbour — the continental shelf drops away steeply just offshore, bringing blue whales within reach.",
-    },
-    {
-      id: 5,
-      src: '/gallery/pexels-14041994.webp',
-      alt: 'Temple of the Tooth',
-      category: 'Culture',
-      description:
-        'The Sri Dalada Maligawa in Kandy houses a tooth of the Buddha, the most venerated object in the country and once the emblem of the right to rule. Drummers and horn players sound the thevava ceremony three times a day.',
-    },
-    {
-      id: 6,
-      src: '/gallery/pexels-2597205.webp',
-      alt: 'Ayurvedic Yoga',
-      category: 'Mind Relaxation',
-      description:
-        'Ayurveda has been practised on this island for well over two thousand years. Treatments pair yoga and meditation with warm herbal oils, steam baths scented with lemongrass, and diets built around the spices growing outside the door.',
-    }
-  ];
-
-  // Split images into two rows
-  const firstRowImages = galleryImages.slice(0, 3);
-  const secondRowImages = galleryImages.slice(3, 6);
-  
-  // Duplicate images for seamless loop
-  const duplicatedFirstRow = [...firstRowImages, ...firstRowImages, ...firstRowImages];
-  const duplicatedSecondRow = [...secondRowImages, ...secondRowImages, ...secondRowImages];
+  const [open, setOpen] = useState<number | null>(null);
+  const move = useCallback(
+    (delta: number) => setOpen((i) => (i === null ? i : (i + delta + PHOTOS.length) % PHOTOS.length)),
+    [],
+  );
+  const close = useCallback(() => setOpen(null), []);
 
   return (
-    <>
+    <Section
+      eyebrow="Captured moments"
+      title="A glimpse of what awaits you"
+      intro={<p>Ancient cities, wildlife, tea country and golden beaches. Tap a photo to see it full size.</p>}
+    >
+      <div className="gallery-marquee relative -mx-4 sm:mx-0 overflow-hidden">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-16 bg-gradient-to-r from-white to-transparent sm:block" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-16 bg-gradient-to-l from-white to-transparent sm:block" />
+        <div className="gallery-scroller overflow-x-auto snap-x snap-mandatory px-4 sm:px-0 pb-3 pt-1">
+          {/* The list is rendered twice so the scroll can loop seamlessly; the
+              copy is hidden from screen readers and keyboard focus. */}
+          <ul className="gallery-track flex w-max gap-6">
+            {[...PHOTOS, ...PHOTOS].map((photo, i) => {
+              const copy = i >= PHOTOS.length;
+              return (
+                <li
+                  key={`${photo.src}-${i}`}
+                  className="w-72 sm:w-80 shrink-0 snap-start"
+                  aria-hidden={copy || undefined}
+                  {...(copy ? { inert: '' } : {})}
+                >
+                  <HomeCard
+                    onOpen={() => setOpen(i % PHOTOS.length)}
+                    image={photo.src}
+                    imageAlt={photo.title}
+                    meta={[{ icon: Camera, text: photo.category }]}
+                    title={photo.title}
+                    text={photo.text}
+                    action="View photo"
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+      <SeeAllLink to="/gallery">See the full gallery</SeeAllLink>
       <style>{`
-        @keyframes infiniteScrollLeft {
-          0% {
-            transform: translateX(0);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
+        /* Larger screens: a slow continuous scroll that pauses on hover or focus.
+           Phones and reduced-motion users get a normal swipeable row instead. */
+        @keyframes gallery-scroll {
+          from { transform: translateX(0); }
+          to { transform: translateX(calc(-50% - 12px)); }
         }
-        
-        @keyframes infiniteScrollRight {
-          0% {
-            transform: translateX(-50%);
-          }
-          100% {
-            transform: translateX(0);
-          }
+        @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+          .gallery-scroller { overflow: hidden; }
+          .gallery-track { animation: gallery-scroll 45s linear infinite; }
+          .gallery-marquee:hover .gallery-track,
+          .gallery-marquee:focus-within .gallery-track { animation-play-state: paused; }
         }
-        
-        .infinite-scroll-left {
-          animation: infiniteScrollLeft 10s linear infinite;
-        }
-        
-        .infinite-scroll-right {
-          animation: infiniteScrollRight 10s linear infinite;
-        }
-        
-        .infinite-scroll-left:hover,
-        .infinite-scroll-right:hover {
-          animation-play-state: paused;
+        @media (max-width: 639px), (prefers-reduced-motion: reduce) {
+          .gallery-track li[aria-hidden="true"] { display: none; }
         }
       `}</style>
-
-      <section className="py-20 bg-gradient-to-br from-orange-100 via-white to-orange-100">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16 slide-up">
-            
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4 font-poppins bg-gradient-to-r from-[#e53e3e] via-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-              Captured Moments
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Glimpse the beauty and wonder that awaits you in Sri Lanka through 
-              these stunning photography captures.
-            </p>
-          </div>
-
-          {/* First Horizontal Scroll Line - Left to Right */}
-          <div className="overflow-hidden relative max-w-full mb-6">
-            <div className="flex infinite-scroll-left gap-6">
-              {duplicatedFirstRow.map((image, index) => (
-                <div 
-                  key={`row1-${image.id}-${index}`}
-                  className="flex-shrink-0 relative group cursor-pointer overflow-hidden rounded-xl hover:scale-105 transition-transform duration-300"
-                  onClick={() => setSelectedImage(image)}
-                  style={{ width: '320px', height: '240px' }}
-                >
-                  <img loading="lazy" decoding="async" 
-                    src={image.src} 
-                    alt={image.alt}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute bottom-4 left-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <p className="font-semibold">{image.alt}</p>
-                    <p className="text-sm text-white/80">{image.category}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Second Horizontal Scroll Line - Right to Left */}
-          <div className="overflow-hidden relative max-w-full">
-            <div className="flex infinite-scroll-right gap-6">
-              {duplicatedSecondRow.map((image, index) => (
-                <div 
-                  key={`row2-${image.id}-${index}`}
-                  className="flex-shrink-0 relative group cursor-pointer overflow-hidden rounded-xl hover:scale-105 transition-transform duration-300"
-                  onClick={() => setSelectedImage(image)}
-                  style={{ width: '320px', height: '240px' }}
-                >
-                  <img loading="lazy" decoding="async" 
-                    src={image.src} 
-                    alt={image.alt}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute bottom-4 left-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <p className="font-semibold">{image.alt}</p>
-                    <p className="text-sm text-white/80">{image.category}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="text-center mt-12">
-            
-            <Link
-              to="/gallery"
-              className="inline-block relative overflow-hidden group bg-gradient-to-r from-[#dc2626] to-[#b45309] hover:from-[#b45309] hover:to-[#dc2626] text-white font-semibold text-2xl px-8 py-4 rounded-xl transition-all duration-500 hover:scale-105 hover:shadow-2xl border-0"
-            >
-              View Full Gallery
-            </Link>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Lightbox Modal */}
-      {selectedImage && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
-          onClick={() => setSelectedImage(null)}
-        >
-          <div
-            className="relative max-w-4xl max-h-full"
-            onClick={e => e.stopPropagation()}
-          >
-            <img loading="lazy" decoding="async"
-              src={selectedImage.src}
-              alt={selectedImage.alt}
-              className="max-w-full max-h-[80vh] object-contain rounded-lg"
-            />
-
-            {/* Image info */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-black/70 backdrop-blur-sm text-white p-4 rounded-xl">
-              <p className="font-semibold text-lg text-center">{selectedImage.alt}</p>
-              <p className="text-white/70 text-xs text-center">{selectedImage.category}</p>
-              <p className="mt-2 text-sm text-white/85 text-center leading-relaxed">
-                {selectedImage.description}
-              </p>
-            </div>
-
-            <button
-              onClick={() => setSelectedImage(null)}
-              className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white rounded-full w-10 h-10 p-0 flex items-center justify-center"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+      {open !== null && <Lightbox photos={LIGHTBOX_PHOTOS} index={open} onClose={close} onMove={move} />}
+    </Section>
   );
 };
 

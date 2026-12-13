@@ -217,7 +217,7 @@ const Footer = () => {
               <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-6 text-center sm:text-left">
                 <div className="flex items-center space-x-2">
                   <p className="text-gray-600 text-sm font-medium">
-                    © 2025 CEYLON HOLIDAY TRIP
+                    © {new Date().getFullYear()} CEYLON HOLIDAY TRIP
                   </p>
                   <div className="w-1 h-1 bg-[#d4af37] rounded-full hidden sm:block"></div>
                   <p className="text-gray-600 text-sm">

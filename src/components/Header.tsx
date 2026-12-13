@@ -91,7 +91,7 @@ const Header = () => {
           </div>
 
           {/* Desktop CTA */}
-          <div className="hidden lg:flex items-center space-x-6">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
             <a
               href={PHONE_TEL}
               className={`flex items-center space-x-2 px-4 py-2 rounded-xl backdrop-blur-md border transition-all duration-300 hover:scale-105 ${

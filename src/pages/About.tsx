@@ -1,12 +1,53 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
+import { Award, Globe, Heart, Mail, Phone, Star, Users } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Award, Heart, Users, Globe, Star, Phone, Mail } from 'lucide-react';
+import PageHero from '../components/shared-ui/PageHero';
+import { BTN_OUTLINE, BTN_PRIMARY } from '../components/shared-ui/styles';
+import { Section } from '../components/events/EventBlocks';
 import { useSeo } from '../hooks/use-seo';
 
 // Stable keys for the five-star rating rows
 const RATING_STARS = ['star-1', 'star-2', 'star-3', 'star-4', 'star-5'];
+
+const VALUES = [
+  { icon: Heart, title: 'Passion', text: 'We are passionate about Sri Lanka and love sharing its beauty with the world.' },
+  { icon: Award, title: 'Excellence', text: 'We strive for excellence in every aspect of our service and experiences.' },
+  { icon: Users, title: 'Community', text: 'We support local communities and promote sustainable tourism practices.' },
+  { icon: Globe, title: 'Sustainability', text: "We are committed to protecting Sri Lanka's natural beauty for future generations." },
+];
+
+const TEAM = [
+  {
+    name: 'Mr.S.Pradeep',
+    role: 'Founder & CEO',
+    photo: '/sp.jpeg',
+    photoAlt: 'Founder',
+    bio: 'With years of experience in the UK tourism industry, Mr.S.Pradeep leads his travel agency with passion and professionalism. His agency specializes in organizing unforgettable tours to Sri Lanka, helping travelers from the UK experience the island\'s breathtaking landscapes, vibrant culture, and warm hospitality.',
+    tags: ['Travel Agency Director', 'Tourism Consultant'],
+    phone: { tel: 'tel:+447460511586', display: '+44 7460 511586' },
+  },
+  {
+    name: 'Mr.Vimukthi ( HESHU )',
+    role: 'Sri Lanka Operations Manager',
+    photo: '/mr_wimukthi.jpg',
+    photoAlt: 'Sri Lanka Operations Manager',
+    bio: "With a deep understanding of Sri Lanka's diverse culture, heritage, and destinations, Mr. Vimukthi manages all ground operations for the agency within Sri Lanka. He coordinates with local guides, hotels, and transport services to deliver exceptional experiences for tourists arriving through the agency.",
+    tags: ['Tourism Expert', 'Local Operations Coordinator'],
+    phone: { tel: 'tel:+94757703941', display: '+94 75 770 3941' },
+  },
+  {
+    name: 'Mr. Sanjeewa',
+    role: 'UK Operations Manager',
+    photo: '/sanjeewa.jpeg',
+    photoAlt: 'Customer Relations Manager',
+    bio: 'With excellent communication skills and a naturally warm, inviting approach, Mr. Sanjeewa makes every client feel valued from their very first inquiry. He takes the time to understand each person’s preferences and designs tailor-made itineraries that truly delight and exceed expectations.',
+    tags: ['Client Relations', 'Itinerary Specialist'],
+    phone: { tel: 'tel:+447735251491', display: '+44 7735 251491' },
+  },
+];
+
+const EMAIL = 'ceylonholidaytrip@gmail.com';
 
 const About = () => {
   useSeo({
@@ -17,352 +58,128 @@ const About = () => {
   });
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-white">
       <Header />
-      <main id="main" className="pt-20">
-        {/* Hero Section */}
-        <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                CEYLON HOLIDAY TRIP
-              </h1>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                Discover the pearl of the Indian Ocean with our expert guidance and 
-                passionate commitment to showcasing Sri Lanka's natural beauty and rich heritage.
+      <main id="main">
+        <PageHero
+          eyebrow="About us"
+          title="CEYLON HOLIDAY TRIP"
+          image={{ src: '/bbb.webp', alt: 'Waterfall in the forested Sri Lankan hills' }}
+          intro={
+            <p>
+              Discover the pearl of the Indian Ocean with our expert guidance and passionate commitment to showcasing
+              Sri Lanka's natural beauty and rich heritage.
+            </p>
+          }
+        />
+
+        <Section eyebrow="Our story" title="Born from a love of our island">
+          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
+            <div className="space-y-4 text-lg leading-relaxed text-gray-700">
+              <p>
+                Founded by passionate travel enthusiasts, CEYLON HOLIDAY TRIP was born from a deep passion for sharing
+                the incredible diversity and beauty of our island nation. With years of experience in sustainable
+                tourism, we create authentic experiences that benefit both travelers and local communities.
+              </p>
+              <p>
+                Our mission is to provide unforgettable journeys that respect local culture, protect the environment,
+                and create meaningful connections between visitors and the warm-hearted people of Sri Lanka.
+              </p>
+              <p>
+                From the ancient kingdoms of the Cultural Triangle to the pristine beaches of the south coast, from the
+                misty tea plantations of the hill country to the wildlife-rich national parks, we showcase the very best
+                of what Sri Lanka offers.
               </p>
             </div>
+            <div className="flex justify-center">
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/sl.png"
+                alt="Illustrated map of Sri Lanka with temples, wildlife and landmarks"
+                className="max-h-[340px] md:max-h-[520px] w-auto rounded-2xl object-contain shadow-xl"
+              />
+            </div>
+          </div>
+        </Section>
 
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="text-4xl font-bold text-gray-900 mb-6">
-                  Our Story
-                </h2>
-                <p className="text-gray-600 mb-4 leading-relaxed">
-                  Founded by passionate travel enthusiasts, CEYLON HOLIDAY TRIP was born from a deep 
-                  passion for sharing the incredible diversity and beauty of our island nation. 
-                  With years of experience in sustainable tourism, we create authentic 
-                  experiences that benefit both travelers and local communities.
-                </p>
-                <p className="text-gray-600 mb-4 leading-relaxed">
-                  Our mission is to provide unforgettable journeys that respect local culture, 
-                  protect the environment, and create meaningful connections between visitors 
-                  and the warm-hearted people of Sri Lanka.
-                </p>
-                <p className="text-gray-600 leading-relaxed">
-                  From the ancient kingdoms of the Cultural Triangle to the pristine beaches 
-                  of the south coast, from the misty tea plantations of the hill country to 
-                  the wildlife-rich national parks, we showcase the very best of what Sri Lanka offers.
-                </p>
-              </div>
-              
-              {/* Simple Floating Image */}
-              <div className="flex justify-center">
-                <div className="animate-float">
-                  <img loading="lazy" decoding="async" 
-                    src="/sl.png"
-                    alt="Sri Lankan landscape"
-                    className="rounded-2xl shadow-2xl border-4 border-[#d4af37]/20"
+        <Section eyebrow="Our values" title="What drives us every day" tone="sand">
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {VALUES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#b45309] to-[#dc2626] text-white">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-gray-900">{title}</h3>
+                <p className="mt-1 leading-relaxed text-gray-600">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section
+          eyebrow="Meet our team"
+          title="The people behind your journey"
+          intro={<p>The passionate individuals dedicated to making your Sri Lankan journey unforgettable.</p>}
+        >
+          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {TEAM.map((member) => (
+              <li key={member.name} className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg">
+                <div className="flex flex-1 flex-col items-center p-6 sm:p-8 text-center">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={member.photo}
+                    alt={member.photoAlt}
+                    className="h-28 w-28 rounded-full object-cover shadow-md ring-4 ring-amber-50"
                   />
+                  <h3 className="mt-5 text-xl font-bold font-poppins text-gray-900">{member.name}</h3>
+                  <p className="font-semibold text-[#b45309]">{member.role}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <div className="flex">
+                      {RATING_STARS.map((star) => (
+                        <Star key={star} className="h-4 w-4 fill-current text-amber-500" aria-hidden="true" />
+                      ))}
+                    </div>
+                    <span className="text-sm text-gray-600">5.0 Rating</span>
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-gray-600">{member.bio}</p>
+                  <ul className="mt-4 flex flex-wrap justify-center gap-2">
+                    {member.tags.map((tag) => (
+                      <li key={tag} className="rounded-full border border-amber-100 bg-[#faf6ef] px-3 py-1 text-sm font-medium text-gray-700">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            </div>
+                <div className="flex flex-col gap-2 border-t border-gray-100 bg-[#faf6ef] px-6 py-4 text-sm text-gray-700 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-5">
+                  <a href={member.phone.tel} className="inline-flex items-center justify-center gap-1.5 hover:text-[#b45309]">
+                    <Phone className="h-4 w-4 text-[#b45309]" aria-hidden="true" />
+                    {member.phone.display}
+                  </a>
+                  <a href={`mailto:${EMAIL}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 break-all hover:text-[#b45309]">
+                    <Mail className="h-4 w-4 shrink-0 text-[#b45309]" aria-hidden="true" />
+                    {EMAIL}
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section
+          tone="sand"
+          eyebrow="Ready when you are"
+          title="Let's plan your Sri Lanka trip"
+          intro={<p>Browse our packages, or tell us what you have in mind and we'll design it with you.</p>}
+        >
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link to="/packages" className={BTN_PRIMARY}>View tour packages</Link>
+            <Link to="/contact" className={BTN_OUTLINE}>Contact us</Link>
           </div>
-        </section>
-
-        {/* Values Section */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                Our Values
-              </h2>
-              <p className="text-xl text-gray-600">
-                What drives us every day
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-              <Card className="text-center border border-amber-200 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-2 bg-gradient-to-br from-white to-amber-50">
-                <CardHeader>
-                  <div className="w-16 h-16 bg-gradient-to-br from-[#d4af37] to-[#e53e3e] rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                    <Heart className="w-8 h-8 text-white" />
-                  </div>
-                  <CardTitle className="text-gray-900">Passion</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">
-                    We are passionate about Sri Lanka and love sharing its beauty with the world.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="text-center border border-amber-200 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-2 bg-gradient-to-br from-white to-orange-50">
-                <CardHeader>
-                  <div className="w-16 h-16 bg-gradient-to-br from-[#d4af37] to-[#e53e3e] rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                    <Award className="w-8 h-8 text-white" />
-                  </div>
-                  <CardTitle className="text-gray-900">Excellence</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">
-                    We strive for excellence in every aspect of our service and experiences.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="text-center border border-amber-200 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-2 bg-gradient-to-br from-white to-red-50">
-                <CardHeader>
-                  <div className="w-16 h-16 bg-gradient-to-br from-[#d4af37] to-[#e53e3e] rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                    <Users className="w-8 h-8 text-white" />
-                  </div>
-                  <CardTitle className="text-gray-900">Community</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">
-                    We support local communities and promote sustainable tourism practices.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="text-center border border-amber-200 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-2 bg-gradient-to-br from-white to-amber-50">
-                <CardHeader>
-                  <div className="w-16 h-16 bg-gradient-to-br from-[#d4af37] to-[#e53e3e] rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                    <Globe className="w-8 h-8 text-white" />
-                  </div>
-                  <CardTitle className="text-gray-900">Sustainability</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">
-                    We are committed to protecting Sri Lanka's natural beauty for future generations.
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </section>
-
-        {/* Team Section */}
-        <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                Meet Our Team
-              </h2>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                The passionate individuals dedicated to making your Sri Lankan journey unforgettable
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-              {/* Founder Card */}
-              <Card className="border border-amber-200 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-2 overflow-hidden bg-gradient-to-br from-white to-amber-50">
-                <div className="p-8">
-                  <div className="flex flex-col gap-6 items-center text-center">
-                    <div className="flex-shrink-0">
-                      <img loading="lazy" decoding="async" 
-                        src="/sp.jpeg"
-                        alt="Founder"
-                        className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                        Mr.S.Pradeep
-                      </h3>
-                      <p className="text-[#e53e3e] font-medium mb-3">Founder & CEO</p>
-                      <div className="flex items-center justify-center mb-3">
-                        <div className="flex">
-                          {RATING_STARS.map((star) => (
-                            <Star key={star} className="w-4 h-4 text-[#d4af37] fill-current" />
-                          ))}
-                        </div>
-                        <span className="text-sm text-gray-600 ml-2">5.0 Rating</span>
-                      </div>
-                      <p className="text-gray-600 mb-4 text-sm leading-relaxed">
-                        With years of experience in the UK tourism industry, Mr.S.Pradeep leads his travel agency with passion and professionalism. 
-                        His agency specializes in organizing unforgettable tours to Sri Lanka, 
-                        helping travelers from the UK experience the island's breathtaking landscapes, vibrant culture, and warm hospitality.
-                      </p>
-                      <div className="flex flex-wrap gap-2 justify-center">
-                        <span className="bg-[#d4af37]/20 text-[#e53e3e] px-3 py-1 rounded-full text-sm font-medium border border-[#d4af37]/30">
-                          Travel Agency Director
-                        </span>
-                        <span className="bg-[#e53e3e]/20 text-[#e53e3e] px-3 py-1 rounded-full text-sm font-medium border border-[#e53e3e]/30">
-                          Tourism Consultant
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-amber-50 px-8 py-4 border-t border-amber-200">
-                  <div className="flex items-center justify-center space-x-4 text-sm text-gray-600">
-                    <div className="flex items-center">
-                      <Phone className="w-4 h-4 mr-1 text-[#e53e3e]" />
-                      <a href="tel:+447460511586" className="hover:text-[#e53e3e] transition-colors">
-                        +44 7460 511586
-                      </a>
-                    </div>
-                    <div className="flex items-center">
-                      <Mail className="w-4 h-4 mr-1 text-[#e53e3e]" />
-                      <a href="mailto:ceylonholidaytrip@gmail.com" className="hover:text-[#e53e3e] transition-colors">
-                        ceylonholidaytrip@gmail.com
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-
-              {/* Operations Manager Card */}
-              <Card className="border border-amber-200 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-2 overflow-hidden bg-gradient-to-br from-white to-orange-50">
-                <div className="p-8">
-                  <div className="flex flex-col gap-6 items-center text-center">
-                    <div className="flex-shrink-0">
-                      <img loading="lazy" decoding="async" 
-                        src="/mr_wimukthi.jpg"
-                        alt="Sri Lanka Operations Manager"
-                        className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                        Mr.Vimukthi ( HESHU )
-                      </h3>
-                      <p className="text-[#e53e3e] font-medium mb-3">Sri Lanka Operations Manager</p>
-                      <div className="flex items-center justify-center mb-3">
-                        <div className="flex">
-                          {RATING_STARS.map((star) => (
-                            <Star key={star} className="w-4 h-4 text-[#d4af37] fill-current" />
-                          ))}
-                        </div>
-                        <span className="text-sm text-gray-600 ml-2">5.0 Rating</span>
-                      </div>
-                      <p className="text-gray-600 mb-4 text-sm leading-relaxed">
-                        With a deep understanding of Sri Lanka's diverse culture, heritage, and destinations, 
-                        Mr. Vimukthi manages all ground operations for the agency within Sri Lanka. 
-                        He coordinates with local guides, hotels, and transport services to 
-                        deliver exceptional experiences for tourists arriving through the agency.
-                      </p>
-                      <div className="flex flex-wrap gap-2 justify-center">
-                        <span className="bg-[#d4af37]/20 text-[#e53e3e] px-3 py-1 rounded-full text-sm font-medium border border-[#d4af37]/30">
-                          Tourism Expert
-                        </span>
-                        <span className="bg-[#e53e3e]/20 text-[#e53e3e] px-3 py-1 rounded-full text-sm font-medium border border-[#e53e3e]/30">
-                          Local Operations Coordinator
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-orange-50 px-8 py-4 border-t border-amber-200">
-                  <div className="flex items-center justify-center space-x-4 text-sm text-gray-600">
-                    <div className="flex items-center">
-                      <Phone className="w-4 h-4 mr-1 text-[#e53e3e]" />
-                      <a href="tel:+94757703941" className="hover:text-[#e53e3e] transition-colors">
-                        +94 75 770 3941
-                      </a>
-                    </div>
-                    <div className="flex items-center">
-                      <Mail className="w-4 h-4 mr-1 text-[#e53e3e]" />
-                      <a href="mailto:ceylonholidaytrip@gmail.com" className="hover:text-[#e53e3e] transition-colors">
-                        ceylonholidaytrip@gmail.com
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-
-              {/* New Member Card */}
-              <Card className="border border-amber-200 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-2 overflow-hidden bg-gradient-to-br from-white to-red-50">
-                <div className="p-8">
-                  <div className="flex flex-col gap-6 items-center text-center">
-                    <div className="flex-shrink-0">
-                      <img loading="lazy" decoding="async" 
-                        src="/sanjeewa.jpeg" 
-                        alt="Customer Relations Manager"
-                        className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                        Mr. Sanjeewa
-                      </h3>
-                      <p className="text-[#e53e3e] font-medium mb-3">UK Operations Manager</p>
-                      <div className="flex items-center justify-center mb-3">
-                        <div className="flex">
-                          {RATING_STARS.map((star) => (
-                            <Star key={star} className="w-4 h-4 text-[#d4af37] fill-current" />
-                          ))}
-                        </div>
-                        <span className="text-sm text-gray-600 ml-2">5.0 Rating</span>
-                      </div>
-                      <p className="text-gray-600 mb-4 text-sm leading-relaxed">
-                        With excellent communication skills and a naturally warm, inviting approach, Mr. Sanjeewa 
-                        makes every client feel valued from their very first inquiry. He takes the time to 
-                        understand each person’s preferences and designs tailor-made itineraries that truly delight and 
-                        exceed expectations.
-                      </p>
-                      <div className="flex flex-wrap gap-2 justify-center">
-                        <span className="bg-[#d4af37]/20 text-[#e53e3e] px-3 py-1 rounded-full text-sm font-medium border border-[#d4af37]/30">
-                          Client Relations
-                        </span>
-                        <span className="bg-[#e53e3e]/20 text-[#e53e3e] px-3 py-1 rounded-full text-sm font-medium border border-[#e53e3e]/30">
-                          Itinerary Specialist
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-red-50 px-8 py-4 border-t border-amber-200">
-                  <div className="flex items-center justify-center space-x-4 text-sm text-gray-600">
-                    <div className="flex items-center">
-                      <Phone className="w-4 h-4 mr-1 text-[#e53e3e]" />
-                      <a href="tel:+447735251491" className="hover:text-[#e53e3e] transition-colors">
-                        +44 7735 251491
-                      </a>
-                    </div>
-                    <div className="flex items-center">
-                      <Mail className="w-4 h-4 mr-1 text-[#e53e3e]" />
-                      <a href="mailto:ceylonholidaytrip@gmail.com" className="hover:text-[#e53e3e] transition-colors">
-                        ceylonholidaytrip@gmail.com
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </div>
-        </section>
+        </Section>
       </main>
       <Footer />
-
-      <style>
-        {`
-          @keyframes float {
-            0%, 100% {
-              transform: translateY(0px);
-            }
-            50% {
-              transform: translateY(-10px);
-            }
-          }
-          
-          .animate-float {
-            animation: float 3s ease-in-out infinite;
-          }
-
-          .shadow-3xl {
-            box-shadow: 0 25px 50px -12px rgba(212, 175, 55, 0.25),
-                        0 10px 30px -10px rgba(229, 62, 62, 0.15);
-          }
-
-          .hover\\:shadow-3xl:hover {
-            box-shadow: 0 35px 60px -15px rgba(212, 175, 55, 0.3),
-                        0 20px 40px -15px rgba(229, 62, 62, 0.2),
-                        0 0 30px -5px rgba(212, 175, 55, 0.1);
-          }
-        `}
-      </style>
     </div>
   );
 };

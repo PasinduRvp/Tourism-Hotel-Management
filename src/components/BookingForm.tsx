@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { z } from '@/lib/zod-setup';
 import emailjs from '@emailjs/browser';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -15,6 +15,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useBotGuard } from '@/hooks/use-bot-guard';
 import CharCount from './CharCount';
+import Money from './currency/Money';
 import {
   VEHICLE_TIERS, HOTEL_TIERS, GROUP_DISCOUNT_SUMMARY, getGroupDiscount,
   type VehicleId, type HotelId,
@@ -556,11 +557,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
             <div className="flex flex-col gap-0.5">
               <span className="flex items-center gap-1.5">
                 <span className="text-gray-500">{activeTier.emoji} {activeTier.label}:</span>
-                <span className="font-semibold text-gray-800">${activeFinal ?? '—'}</span>
+                <span className="font-semibold text-gray-800">{activeFinal ? <Money usd={activeFinal} /> : '—'}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="text-gray-500">{activeHotel.emoji} {activeHotel.label}:</span>
-                <span className="font-semibold text-gray-800">${hotelFinal ?? '—'}</span>
+                <span className="font-semibold text-gray-800">{hotelFinal ? <Money usd={hotelFinal} /> : '—'}</span>
               </span>
             </div>
           )}
@@ -571,14 +572,14 @@ const BookingForm: React.FC<BookingFormProps> = ({
               <span className="text-gray-500">Final package price:</span>
               {combinedDiscounted ? (
                 <>
-                  <span className="line-through text-gray-400 text-sm">${combinedTotal}</span>
-                  <span className="text-green-600 font-extrabold text-lg">${combinedDiscounted}</span>
+                  <span className="line-through text-gray-400 text-sm"><Money usd={combinedTotal ?? 0} /></span>
+                  <span className="text-green-600 font-extrabold text-lg"><Money usd={combinedDiscounted ?? 0} /></span>
                   <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">
                     {activeDiscount!.percent}% off
                   </span>
                 </>
               ) : (
-                <span className="text-blue-700 font-extrabold text-lg">${combinedFinal}</span>
+                <span className="text-blue-700 font-extrabold text-lg"><Money usd={combinedFinal ?? 0} /></span>
               )}
             </div>
           )}
@@ -652,7 +653,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                           <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${c.badge}`}>
                             {tier.seats} seats
                           </span>
-                          <span className={`text-xs ${c.rate(sel)}`}>${tier.rate}/day</span>
+                          <span className={`text-xs ${c.rate(sel)}`}>{<Money usd={tier.rate} />}/day</span>
                         </span>
                       </span>
 
@@ -661,11 +662,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
                         {total ? (
                           discounted ? (
                             <>
-                              <span className="block text-xs line-through text-gray-400">${total}</span>
-                              <span className={`block text-lg font-extrabold ${c.price(sel)}`}>${discounted}</span>
+                              <span className="block text-xs line-through text-gray-400"><Money usd={total ?? 0} /></span>
+                              <span className={`block text-lg font-extrabold ${c.price(sel)}`}><Money usd={discounted ?? 0} /></span>
                             </>
                           ) : (
-                            <span className={`block text-lg font-extrabold ${c.price(sel)}`}>${total}</span>
+                            <span className={`block text-lg font-extrabold ${c.price(sel)}`}><Money usd={total ?? 0} /></span>
                           )
                         ) : (
                           <span className="block text-xs text-gray-400 italic">Custom</span>
@@ -745,7 +746,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
                           <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${c.badge}`}>
                             {tier.description}
                           </span>
-                          <span className={`text-xs ${c.rate(sel)}`}>${tier.rate}/day</span>
+                          <span className={`text-xs ${c.rate(sel)}`}>{<Money usd={tier.rate} />}/day</span>
                         </span>
                       </span>
 
@@ -754,11 +755,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
                         {total ? (
                           discounted ? (
                             <>
-                              <span className="block text-xs line-through text-gray-400">${total}</span>
-                              <span className={`block text-lg font-extrabold ${c.price(sel)}`}>${discounted}</span>
+                              <span className="block text-xs line-through text-gray-400"><Money usd={total ?? 0} /></span>
+                              <span className={`block text-lg font-extrabold ${c.price(sel)}`}><Money usd={discounted ?? 0} /></span>
                             </>
                           ) : (
-                            <span className={`block text-lg font-extrabold ${c.price(sel)}`}>${total}</span>
+                            <span className={`block text-lg font-extrabold ${c.price(sel)}`}><Money usd={total ?? 0} /></span>
                           )
                         ) : (
                           <span className="block text-xs text-gray-400 italic">Custom</span>
@@ -801,11 +802,11 @@ const BookingForm: React.FC<BookingFormProps> = ({
                   </span>
                   {combinedDiscounted ? (
                     <>
-                      <span className="line-through text-gray-400 text-sm">${combinedTotal}</span>
-                      <span className="text-green-600 font-extrabold text-2xl">${combinedDiscounted}</span>
+                      <span className="line-through text-gray-400 text-sm"><Money usd={combinedTotal ?? 0} /></span>
+                      <span className="text-green-600 font-extrabold text-2xl"><Money usd={combinedDiscounted ?? 0} /></span>
                     </>
                   ) : (
-                    <span className="text-blue-700 font-extrabold text-2xl">${combinedFinal}</span>
+                    <span className="text-blue-700 font-extrabold text-2xl"><Money usd={combinedFinal ?? 0} /></span>
                   )}
                 </div>
                 <p className="mt-2 text-[11px] text-gray-600 italic">

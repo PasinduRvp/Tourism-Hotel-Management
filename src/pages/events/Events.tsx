@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { useSeo } from '@/hooks/use-seo';
 import { EVENTS, lowestPrice } from '@/lib/events';
+import Money from '@/components/currency/Money';
 
 const Events = () => {
   useSeo({
@@ -56,7 +57,7 @@ const Events = () => {
                       {event.ledBy && <p className="mt-3 text-sm text-gray-600">Led by {event.ledBy}</p>}
                       <div className="mt-auto pt-5 flex items-center justify-between border-t border-amber-100">
                         <span className="font-semibold text-gray-900">
-                          {from === null ? 'Price on request' : <>From <span className="text-[#b45309] text-lg">${from}</span> per person</>}
+                          {from === null ? 'Price on request' : <>From <span className="text-[#b45309] text-lg"><Money usd={from} /></span> per person</>}
                         </span>
                         <span className="inline-flex items-center gap-1 font-semibold text-[#b45309]">
                           View details <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

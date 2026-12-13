@@ -6,6 +6,7 @@ import Footer from '../Footer';
 import EventEnquiryForm from './EventEnquiryForm';
 import { KeyFacts, type Fact } from './EventBlocks';
 import { ChooseOptionContext } from './choose-option';
+import { useMoneyText } from '../currency/currency-context';
 import { useStickyCta } from '@/hooks/use-sticky-cta';
 import { lowestPrice, type EventPhoto, type EventSummary } from '@/lib/events';
 
@@ -24,7 +25,8 @@ const NEXT_STEPS = [
 
 const EventLayout = ({ event, hero, facts, children }: Props) => {
   const from = lowestPrice(event);
-  const priceText = from === null ? 'Price on request' : `From $${from} per person`;
+  const moneyText = useMoneyText();
+  const priceText = from === null ? 'Price on request' : `From ${moneyText(from)} per person`;
 
   // Pre-select an option in the form when a "Choose" button is pressed
   const [preselect, setPreselect] = useState<{ id: string; at: number } | null>(null);
@@ -66,7 +68,7 @@ const EventLayout = ({ event, hero, facts, children }: Props) => {
               <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
                 <a ref={anchorRef} href="#enquire"
                   className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#b45309] to-[#dc2626] px-8 py-4 text-lg font-semibold shadow-xl hover:scale-[1.03] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                  Enquire now
+                  Book Now
                 </a>
                 <p className="text-lg font-semibold">
                   {priceText}
@@ -87,7 +89,7 @@ const EventLayout = ({ event, hero, facts, children }: Props) => {
           <section id="enquire" className="scroll-mt-20 bg-[#faf6ef] py-16 sm:py-20 pb-28 sm:pb-20">
             <div className="container mx-auto max-w-6xl px-4 grid gap-10 lg:grid-cols-[1fr_1.6fr]">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#b45309]">Enquire</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#b45309]">Book</p>
                 <h2 className="mt-2 text-3xl sm:text-4xl font-bold font-poppins text-gray-900">Plan your {event.title}</h2>
                 <ol className="mt-8 space-y-5">
                   {NEXT_STEPS.map((step, i) => (
@@ -120,7 +122,7 @@ const EventLayout = ({ event, hero, facts, children }: Props) => {
             </p>
             <a href="#enquire" tabIndex={barVisible ? 0 : -1}
               className="shrink-0 rounded-xl sm:rounded-full bg-gradient-to-r from-[#b45309] to-[#dc2626] px-6 py-3 font-semibold text-white shadow">
-              Enquire
+              Book Now
             </a>
           </div>
         </div>

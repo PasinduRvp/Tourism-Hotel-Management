@@ -189,9 +189,9 @@ const YogaRetreat = () => {
       <Section eyebrow="FAQ" title="Good to know">
         <Faq
           items={[
-            { q: 'When does the retreat run?', a: 'Year-round, on dates that suit your group. Tell us your preferred dates in the enquiry.' },
+            { q: 'When does the retreat run?', a: 'Year-round, on dates that suit your group. Tell us your preferred dates in your booking request.' },
             { q: 'How big are the groups?', a: 'Small: 10 to 12 people, so every guest gets personal attention.' },
-            { q: 'How much does it cost?', a: 'The price depends on your dates and group size. We send a full quote within 24 hours of your enquiry.' },
+            { q: 'How much does it cost?', a: 'The price depends on your dates and group size. We send a full quote within 24 hours of your booking request.' },
             { q: 'What food is served?', a: 'Ayurvedic meals every day. Vegan options are available; tell us about any dietary needs.' },
             { q: 'What should I bring?', a: 'Comfortable clothes for yoga, walking shoes, a warm layer for the Sri Pada night climb, sunscreen and a reusable water bottle.' },
             { q: 'What are the booking and cancellation terms?', a: 'We send the full booking and cancellation terms with your quote, before you pay anything.' },

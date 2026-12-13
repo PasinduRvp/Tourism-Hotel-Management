@@ -1,25 +1,41 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { CheckCircle, Clock, Mail, MessageCircle, Phone, User } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
-import { Button } from "../components/ui/button";
+import PageHero from "../components/shared-ui/PageHero";
+import { BTN_OUTLINE, BTN_PRIMARY, FIELD } from "../components/shared-ui/styles";
 import { useSeo } from "../hooks/use-seo";
 import { useToast } from "@/hooks/use-toast";
 import { useBotGuard } from "@/hooks/use-bot-guard";
 import CharCount from "../components/CharCount";
-import {
-  Mail,
-  Phone,
-  Clock,
-  MessageCircle,
-  User,
-  CheckCircle,
-} from "lucide-react";
+
+const EMPTY_FORM = { name: "", email: "", phone: "", subject: "", message: "" };
+
+const CONTACT_INFO = [
+  {
+    icon: Phone,
+    title: "Phone & WhatsApp",
+    details: "+44 7460 511586",
+    description: "Mon to Sun 9am to 8pm",
+    link: "https://wa.me/447460511586",
+  },
+  {
+    icon: Mail,
+    title: "Email",
+    details: "ceylonholidaytrip@gmail.com",
+    description: "Send us your query anytime!",
+    link: "mailto:ceylonholidaytrip@gmail.com",
+  },
+  {
+    icon: Clock,
+    title: "Office Hours",
+    details: "Monday - Sunday",
+    description: "9:00 AM - 8:00 PM",
+  },
+];
+
+const LABEL = "mb-1.5 block text-sm font-semibold text-gray-700";
 
 const Contact = () => {
   useSeo({
@@ -31,26 +47,15 @@ const Contact = () => {
 
   const { toast } = useToast();
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const guard = useBotGuard();
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleWhatsAppSubmit = async (e: React.FormEvent) => {
@@ -76,28 +81,16 @@ const Contact = () => {
       // Encode the whole message: raw user input must not be spliced into the
       // query string, or characters like & and # truncate the text and inject
       // extra query parameters.
-      const whatsappLink = `https://wa.me/447460511586?text=${encodeURIComponent(
-        whatsappMessage
-      )}`;
+      const whatsappLink = `https://wa.me/447460511586?text=${encodeURIComponent(whatsappMessage)}`;
 
       window.open(whatsappLink, "_blank", "noopener,noreferrer");
-
-      // Reset form after successful WhatsApp opening
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        subject: "",
-        message: "",
-      });
-
+      setFormData(EMPTY_FORM);
       setIsSubmitted(true);
     } catch (error) {
       console.error("WhatsApp submission error:", error);
       toast({
         title: "We couldn't open WhatsApp",
-        description:
-          "Please message us directly on +44 7460 511586, or email ceylonholidaytrip@gmail.com.",
+        description: "Please message us directly on +44 7460 511586, or email ceylonholidaytrip@gmail.com.",
         variant: "destructive",
       });
     } finally {
@@ -105,353 +98,239 @@ const Contact = () => {
     }
   };
 
-  const contactInfo = [
-    {
-      icon: Phone,
-      title: "Phone & WhatsApp",
-      details: "+44 7460 511586",
-      description: "Mon to Sun 9am to 8pm",
-      link: "https://wa.me/447460511586",
-    },
-    {
-      icon: Mail,
-      title: "Email",
-      details: "ceylonholidaytrip@gmail.com",
-      description: "Send us your query anytime!",
-      link: "mailto:ceylonholidaytrip@gmail.com",
-    },
-    {
-      icon: Clock,
-      title: "Office Hours",
-      details: "Monday - Sunday",
-      description: "9:00 AM - 8:00 PM",
-    },
-  ];
-
   if (isSubmitted) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-screen bg-white">
         <Header />
-        <main id="main" className="pt-20">
-          <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-            <div className="container mx-auto px-4">
-              <Card className="max-w-2xl mx-auto border-2 border-[#d4af37] shadow-2xl bg-gradient-to-br from-white to-amber-50">
-                <CardContent className="pt-12 pb-12">
-                  <div className="text-center space-y-6">
-                    <div className="flex justify-center">
-                      <div className="rounded-full bg-[#d4af37]/20 p-4 border-4 border-[#d4af37]/30">
-                        <CheckCircle className="w-16 h-16 text-[#e53e3e]" />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="text-2xl font-bold text-[#e53e3e]">
-                        Opening WhatsApp!
-                      </h3>
-                      <p className="text-gray-600 max-w-md mx-auto">
-                        Thank you for contacting Ceylon Holiday Trip. We're
-                        opening WhatsApp for you to complete your message. Our
-                        team will respond within 2 hours during business hours.
-                      </p>
-                    </div>
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                      <Button
-                        onClick={() => setIsSubmitted(false)}
-                        className="bg-gradient-to-r from-[#b45309] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b45309] text-white px-8 py-3 shadow-lg hover:shadow-xl transition-all duration-300"
-                      >
-                        Send Another Message
-                      </Button>
-                      <Button
-                        onClick={() => (window.location.href = "/")}
-                        variant="outline"
-                        className="px-8 py-3 border-[#e53e3e] text-[#e53e3e] hover:bg-[#e53e3e] hover:text-white transition-all duration-300"
-                      >
-                        Back to Home
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+        <main id="main" className="bg-[#faf6ef] px-4 pt-32 pb-20">
+          <div className="mx-auto max-w-xl rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-xl sm:p-12" role="status">
+            <CheckCircle className="mx-auto h-16 w-16 text-green-600" aria-hidden="true" />
+            <h1 className="mt-5 text-2xl font-bold font-poppins text-gray-900 sm:text-3xl">Opening WhatsApp!</h1>
+            <p className="mx-auto mt-3 max-w-md leading-relaxed text-gray-600">
+              Thank you for contacting Ceylon Holiday Trip. We're opening WhatsApp for you to complete your message.
+              Our team will respond within 2 hours during business hours.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <button type="button" onClick={() => setIsSubmitted(false)} className={BTN_PRIMARY}>
+                Send Another Message
+              </button>
+              <Link to="/" className={BTN_OUTLINE}>Back to Home</Link>
             </div>
-          </section>
+          </div>
         </main>
         <Footer />
       </div>
     );
   }
 
+  const canSubmit = !isSubmitting && formData.name && formData.email && formData.subject && formData.message;
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-white">
       <Header />
-      <main id="main" className="pt-20">
-        {/* Hero Section */}
-        <section className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                Contact Us
-              </h1>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                Get in touch with our travel experts via WhatsApp. We're here to
-                help you plan your perfect Sri Lankan adventure.
+      <main id="main">
+        <PageHero
+          eyebrow="Contact"
+          title="Contact Us"
+          image={{ src: "/bb.webp", alt: "Sambar deer on misty highland grassland" }}
+          intro={
+            <p>
+              Get in touch with our travel experts via WhatsApp. We're here to help you plan your perfect Sri Lankan
+              adventure.
+            </p>
+          }
+        />
+
+        <section className="bg-[#faf6ef] py-16 sm:py-20">
+          <div className="container mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[1fr_1.25fr] lg:gap-12">
+            {/* Contact information */}
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#b45309]">Get in touch</p>
+              <h2 className="mt-2 text-3xl font-bold font-poppins text-gray-900 sm:text-4xl">We'd love to hear from you</h2>
+              <p className="mt-4 text-lg leading-relaxed text-gray-700">
+                Have questions about our packages? Need help customizing your trip? Message us directly on WhatsApp for
+                the fastest response!
               </p>
-            </div>
-          </div>
-        </section>
 
-        {/* Contact Form & Info Section */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-              {/* Contact Information */}
-              <div>
-                <h2 className="text-4xl font-bold text-gray-900 mb-8 bg-gradient-to-r from-[#d4af37] to-[#e53e3e] bg-clip-text text-transparent">
-                  Get in Touch
-                </h2>
-                <p className="text-gray-600 mb-8 text-lg">
-                  Have questions about our packages? Need help customizing your
-                  trip? Message us directly on WhatsApp for the fastest
-                  response!
-                </p>
+              <ul className="mt-8 space-y-3">
+                {CONTACT_INFO.map((item) => {
+                  const body = (
+                    <>
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#b45309] to-[#dc2626] text-white">
+                        <item.icon className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-gray-500">{item.title}</span>
+                        <span className="block break-words font-semibold text-gray-900">{item.details}</span>
+                        <span className="block text-sm text-gray-600">{item.description}</span>
+                      </span>
+                    </>
+                  );
+                  const cls = "flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm";
+                  return (
+                    <li key={item.title}>
+                      {item.link ? (
+                        <a
+                          href={item.link}
+                          target={item.link.startsWith("http") ? "_blank" : undefined}
+                          rel={item.link.startsWith("http") ? "noopener noreferrer" : undefined}
+                          className={`${cls} transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309]`}
+                        >
+                          {body}
+                        </a>
+                      ) : (
+                        <div className={cls}>{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
 
-                <div className="space-y-6">
-                  {contactInfo.map((item) => (
-                    <div
-                      key={item.title}
-                      className={`flex items-start space-x-4 p-4 rounded-lg border border-amber-200 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 ${
-                        item.link ? "hover:bg-amber-50 cursor-pointer" : "bg-gradient-to-br from-white to-amber-50"
-                      }`}
-                      onClick={() =>
-                        item.link &&
-                        window.open(item.link, "_blank", "noopener,noreferrer")
-                      }
-                    >
-                      <div className="w-12 h-12 bg-gradient-to-br from-[#d4af37] to-[#e53e3e] rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
-                        <item.icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                          {item.title}
-                        </h3>
-                        <p className="text-gray-900 font-medium">
-                          {item.details}
-                        </p>
-                        <p className="text-gray-600 text-sm">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* WhatsApp Benefits */}
-                <div className="mt-8 p-6 bg-gradient-to-br from-[#d4af37]/20 to-[#e53e3e]/20 rounded-lg border border-[#d4af37]/30 shadow-lg">
-                  <h4 className="font-semibold text-[#e53e3e] mb-2 flex items-center">
-                    <MessageCircle className="w-5 h-5 mr-2" />
-                    Why WhatsApp?
-                  </h4>
-                  <ul className="text-[#e53e3e] text-sm space-y-1">
-                    <li>• Instant responses during business hours</li>
-                    <li>• Share photos and documents easily</li>
-                    <li>• Quick updates about your booking</li>
-                    <li>• 24/7 accessibility</li>
-                  </ul>
-                </div>
+              <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 p-5">
+                <h3 className="flex items-center gap-2 font-semibold text-green-900">
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  Why WhatsApp?
+                </h3>
+                <ul className="mt-2 space-y-1 text-sm text-green-900">
+                  <li>• Instant responses during business hours</li>
+                  <li>• Share photos and documents easily</li>
+                  <li>• Quick updates about your booking</li>
+                  <li>• 24/7 accessibility</li>
+                </ul>
               </div>
+            </div>
 
-              {/* Contact Form */}
-              <Card className="border border-amber-200 shadow-2xl hover:shadow-3xl rounded-lg overflow-hidden transition-all duration-300 bg-gradient-to-br from-white to-amber-50">
-                <CardHeader className="bg-gradient-to-r from-[#d4af37] to-[#e53e3e] text-white rounded-t-lg">
-                  <CardTitle className="text-2xl flex items-center">
-                    <MessageCircle className="w-6 h-6 mr-2" />
-                    Message us on WhatsApp
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <form className="relative space-y-4">
-                    {guard.trap}
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor="name"
-                          className="block text-sm font-medium text-gray-700 mb-1"
-                        >
-                          Full Name *
-                        </label>
-                        <div className="relative">
-                          <User className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                          <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            maxLength={100}
-                            autoComplete="name"
-                            required
-                            value={formData.name}
-                            onChange={handleChange}
-                            className="w-full pl-11 pr-4 py-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] transition-colors bg-white/80"
-                            placeholder="Your Name"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="email"
-                          className="block text-sm font-medium text-gray-700 mb-1"
-                        >
-                          Email Address *
-                        </label>
-                        <div className="relative">
-                          <Mail className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                          <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            maxLength={254}
-                            autoComplete="email"
-                            required
-                            value={formData.email}
-                            onChange={handleChange}
-                            className="w-full pl-11 pr-4 py-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] transition-colors bg-white/80"
-                            placeholder="your@email.com"
-                          />
-                        </div>
-                      </div>
-                    </div>
+            {/* Contact form */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xl sm:p-8">
+              <h2 className="flex items-center gap-2 text-2xl font-bold font-poppins text-gray-900">
+                <MessageCircle className="h-6 w-6 text-[#128C7E]" aria-hidden="true" />
+                Message us on WhatsApp
+              </h2>
+              <p className="mt-1 text-sm text-gray-600">Fill this in and we'll open WhatsApp with your message ready to send.</p>
 
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor="phone"
-                          className="block text-sm font-medium text-gray-700 mb-1"
-                        >
-                          Phone Number
-                        </label>
-                        <div className="relative">
-                          <Phone className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />
-                          <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            maxLength={30}
-                            autoComplete="tel"
-                            value={formData.phone}
-                            onChange={handleChange}
-                            className="w-full pl-11 pr-4 py-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] transition-colors bg-white/80"
-                            placeholder="+94 XX XXX XXXX"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="subject"
-                          className="block text-sm font-medium text-gray-700 mb-1"
-                        >
-                          Subject *
-                        </label>
-                        <select
-                          id="subject"
-                          name="subject"
-                          required
-                          value={formData.subject}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] transition-colors bg-white/80"
-                        >
-                          <option value="">Select a subject</option>
-                          <option value="General Inquiry">
-                            General Inquiry
-                          </option>
-                          <option value="Package Customization">
-                            Package Customization
-                          </option>
-                          <option value="Booking Assistance">
-                            Booking Assistance
-                          </option>
-                          <option value="Price Inquiry">Price Inquiry</option>
-                          <option value="Custom Tour">
-                            Custom Tour Request
-                          </option>
-                          <option value="Other">Other</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="message"
-                        className="block text-sm font-medium text-gray-700 mb-1"
-                      >
-                        Message *
-                      </label>
-                      <textarea
-                        id="message"
-                        name="message"
-                        maxLength={2000}
+              <form className="relative mt-6 space-y-5" onSubmit={handleWhatsAppSubmit}>
+                {guard.trap}
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label htmlFor="name" className={LABEL}>Full Name *</label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" aria-hidden="true" />
+                      <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        maxLength={100}
+                        autoComplete="name"
                         required
-                        rows={5}
-                        value={formData.message}
+                        value={formData.name}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 border border-amber-200 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-[#d4af37] transition-colors resize-vertical bg-white/80"
-                        placeholder="Tell us about your dream Sri Lankan adventure..."
+                        className={`${FIELD} pl-11`}
+                        placeholder="Your Name"
                       />
-                      <CharCount value={formData.message} max={2000} />
                     </div>
-
-                    {/* WhatsApp Submit Button */}
-                    <div className="pt-4">
-                      <Button
-                        type="button"
-                        onClick={handleWhatsAppSubmit}
-                        disabled={
-                          isSubmitting ||
-                          !formData.name ||
-                          !formData.email ||
-                          !formData.subject ||
-                          !formData.message
-                        }
-                        className="w-full py-4 bg-gradient-to-r from-[#b45309] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b45309] text-white font-semibold rounded-lg transition-all duration-300 hover:scale-105 shadow-2xl hover:shadow-3xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-lg border-2 border-[#d4af37]/30"
-                      >
-                        {isSubmitting ? (
-                          <div className="flex items-center justify-center space-x-2">
-                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
-                            <span>Opening WhatsApp...</span>
-                          </div>
-                        ) : (
-                          <>
-                            <MessageCircle className="w-6 h-6 mr-2" />
-                            Continue on WhatsApp
-                          </>
-                        )}
-                      </Button>
+                  </div>
+                  <div>
+                    <label htmlFor="email" className={LABEL}>Email Address *</label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" aria-hidden="true" />
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        maxLength={254}
+                        autoComplete="email"
+                        required
+                        value={formData.email}
+                        onChange={handleChange}
+                        className={`${FIELD} pl-11`}
+                        placeholder="your@email.com"
+                      />
                     </div>
+                  </div>
+                </div>
 
-                    <p className="text-xs text-gray-500 text-center mt-4">
-                      * Required fields. We'll open WhatsApp with your
-                      pre-filled message for you to send.
-                    </p>
-                  </form>
-                </CardContent>
-              </Card>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label htmlFor="phone" className={LABEL}>Phone Number</label>
+                    <div className="relative">
+                      <Phone className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" aria-hidden="true" />
+                      <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        maxLength={30}
+                        autoComplete="tel"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        className={`${FIELD} pl-11`}
+                        placeholder="+94 XX XXX XXXX"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="subject" className={LABEL}>Subject *</label>
+                    <select
+                      id="subject"
+                      name="subject"
+                      required
+                      value={formData.subject}
+                      onChange={handleChange}
+                      className={FIELD}
+                    >
+                      <option value="">Select a subject</option>
+                      <option value="General Inquiry">General Inquiry</option>
+                      <option value="Package Customization">Package Customization</option>
+                      <option value="Booking Assistance">Booking Assistance</option>
+                      <option value="Price Inquiry">Price Inquiry</option>
+                      <option value="Custom Tour">Custom Tour Request</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="message" className={LABEL}>Message *</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    maxLength={2000}
+                    required
+                    rows={5}
+                    value={formData.message}
+                    onChange={handleChange}
+                    className={`${FIELD} resize-y`}
+                    placeholder="Tell us about your dream Sri Lankan adventure..."
+                  />
+                  <CharCount value={formData.message} max={2000} />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!canSubmit}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-6 py-4 text-lg font-semibold text-white shadow-lg transition-colors hover:bg-[#0f7a6e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#128C7E] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="h-5 w-5 animate-spin rounded-full border-b-2 border-white" />
+                      Opening WhatsApp...
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="h-6 w-6" aria-hidden="true" />
+                      Continue on WhatsApp
+                    </>
+                  )}
+                </button>
+
+                <p className="text-center text-xs text-gray-500">
+                  * Required fields. We'll open WhatsApp with your pre-filled message for you to send.
+                </p>
+              </form>
             </div>
           </div>
         </section>
-
       </main>
       <Footer />
-
-      <style>
-        {`
-          .shadow-3xl {
-            box-shadow: 0 25px 50px -12px rgba(212, 175, 55, 0.25),
-                        0 10px 30px -10px rgba(229, 62, 62, 0.15);
-          }
-
-          .hover\\:shadow-3xl:hover {
-            box-shadow: 0 35px 60px -15px rgba(212, 175, 55, 0.3),
-                        0 20px 40px -15px rgba(229, 62, 62, 0.2),
-                        0 0 30px -5px rgba(212, 175, 55, 0.1);
-          }
-        `}
-      </style>
     </div>
   );
 };
