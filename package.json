@@ -46,7 +46,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
-    "framer-motion": "^12.23.22",
+    "framer-motion": "^15.0.2",
     "gsap": "^3.13.0",
     "input-otp": "^1.4.2",
     "leaflet": "^1.9.4",
