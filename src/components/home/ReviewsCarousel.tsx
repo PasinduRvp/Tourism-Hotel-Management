@@ -7,15 +7,14 @@ import { StarRow } from './HomeSections';
 const initials = (name: string) =>
   name.split(/[\s&]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-const ReviewCard = ({ review, sample }: { review: Review; sample: boolean }) => (
+const ReviewCard = ({ review }: { review: Review }) => (
   <figure className="relative flex h-full w-[300px] sm:w-[360px] shrink-0 flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-    {sample && (
-      <span className="absolute right-4 top-4 rounded-full bg-gray-900 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
-        Sample
-      </span>
-    )}
     <Quote className="h-7 w-7 text-amber-300" aria-hidden="true" />
-    <StarRow rating={review.rating} />
+    {review.rating ? (
+      <StarRow rating={review.rating} />
+    ) : (
+      review.source && <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#b45309]">via {review.source}</p>
+    )}
     <blockquote className="mt-3 flex-1 text-gray-700 leading-relaxed">“{review.text}”</blockquote>
     <figcaption className="mt-5 flex items-center gap-3">
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#b45309] to-[#dc2626] text-sm font-bold text-white" aria-hidden="true">
@@ -63,11 +62,18 @@ const ReviewsCarousel = () => {
     <Section eyebrow="Reviews" title="What our travellers say" tone="sand">
       {reviews.length === 0 ? (
         <ReviewInvite />
+      ) : reviews.length < 3 ? (
+        // One or two reviews would look odd repeating in a loop, so they sit still
+        <ul className="flex flex-wrap gap-5">
+          {reviews.map((r) => (
+            <li key={r.name}><ReviewCard review={r} /></li>
+          ))}
+        </ul>
       ) : (
         <>
         <div className="reviews-marquee group relative -mx-4 sm:mx-0 overflow-hidden" aria-label="Customer reviews">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-16 bg-gradient-to-r from-white to-transparent sm:block" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-16 bg-gradient-to-l from-white to-transparent sm:block" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-16 bg-gradient-to-r from-[#faf6ef] to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-16 bg-gradient-to-l from-[#faf6ef] to-transparent" />
           <div className="reviews-scroller overflow-x-auto snap-x snap-mandatory px-4 sm:px-0 pb-2">
             <ul className="reviews-track flex w-max gap-5">
               {[...reviews, ...reviews].map((r, i) => (
@@ -76,7 +82,7 @@ const ReviewsCarousel = () => {
                   className="snap-start"
                   aria-hidden={i >= reviews.length ? true : undefined}
                 >
-                  <ReviewCard review={r} sample={sample} />
+                  <ReviewCard review={r} />
                 </li>
               ))}
             </ul>
@@ -90,19 +96,21 @@ const ReviewsCarousel = () => {
         </>
       )}
       <style>{`
-        /* Larger screens: a slow, continuous scroll that pauses on hover or focus.
-           Phones and reduced-motion users get a normal swipeable row instead. */
+        /* A slow, continuous scroll on every screen size. It pauses on hover,
+           keyboard focus, or while a finger is on it (touch). Visitors who ask
+           their device for reduced motion get a normal swipeable row instead. */
         @keyframes reviews-scroll {
           from { transform: translateX(0); }
           to { transform: translateX(calc(-50% - 10px)); }
         }
-        @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+        @media (prefers-reduced-motion: no-preference) {
           .reviews-scroller { overflow: hidden; }
           .reviews-track { animation: reviews-scroll 40s linear infinite; }
           .reviews-marquee:hover .reviews-track,
-          .reviews-marquee:focus-within .reviews-track { animation-play-state: paused; }
+          .reviews-marquee:focus-within .reviews-track,
+          .reviews-marquee:active .reviews-track { animation-play-state: paused; }
         }
-        @media (max-width: 639px), (prefers-reduced-motion: reduce) {
+        @media (prefers-reduced-motion: reduce) {
           .reviews-track li[aria-hidden="true"] { display: none; }
         }
       `}</style>

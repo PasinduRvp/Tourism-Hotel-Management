@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { trackPageView } from "@/lib/analytics";
 
 const SITE = "https://www.ceylonholidaytrip.com";
 
@@ -29,6 +30,7 @@ export function useSeo({ title, description, path, image, jsonLd }: SeoOptions) 
     const imageUrl = `${SITE}${image ?? "/og-image.jpg"}`;
 
     document.title = title;
+    trackPageView();
     upsertMeta("name", "description", description);
     upsertMeta("property", "og:title", title);
     upsertMeta("property", "og:description", description);

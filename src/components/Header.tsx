@@ -3,6 +3,7 @@ import { Button } from "./ui/button";
 import { Menu, X, Phone } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/contact";
+import { trackEvent } from "@/lib/analytics";
 
 const NAV_ITEMS = [
   { label: "Home", to: "/" },
@@ -94,6 +95,7 @@ const Header = () => {
           <div className="hidden lg:flex items-center gap-4 xl:gap-6">
             <a
               href={PHONE_TEL}
+              onClick={() => trackEvent("contact_click", { method: "phone", location: "header" })}
               className={`flex items-center space-x-2 px-4 py-2 rounded-xl backdrop-blur-md border transition-all duration-300 hover:scale-105 ${
                 isScrolled
                   ? "bg-white/80 border-gray-300/50 text-gray-700 hover:bg-white hover:shadow-lg"
@@ -158,6 +160,7 @@ const Header = () => {
             <div className="border-t border-gray-200 pt-4 mt-2">
               <a
                 href={PHONE_TEL}
+                onClick={() => trackEvent("contact_click", { method: "phone", location: "mobile_menu" })}
                 className="w-full flex items-center justify-center space-x-2 py-3 px-4 mb-3
                 bg-gradient-to-r from-white/80 to-white/60 backdrop-blur-md
                 border border-gray-300/50 text-gray-700 rounded-xl

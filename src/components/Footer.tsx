@@ -1,6 +1,7 @@
 import React from "react";
 import { MapPin, Phone, Mail, Globe, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
+import { analyticsEnabled, openCookieSettings } from "@/lib/analytics";
 
 /**
  * lucide-react deprecated its brand icons, so the three social marks are
@@ -223,6 +224,15 @@ const Footer = () => {
                   <p className="text-gray-600 text-sm">
                     All rights reserved.
                   </p>
+                </div>
+                <div className="flex items-center gap-4 text-sm">
+                  {/* PRIVACY POLICY (hidden for now): uncomment to bring it back */}
+                  {/* <Link to="/privacy" className="text-gray-600 underline-offset-2 hover:text-[#b45309] hover:underline">Privacy Policy</Link> */}
+                  {analyticsEnabled() && (
+                    <button type="button" onClick={openCookieSettings} className="text-gray-600 underline-offset-2 hover:text-[#b45309] hover:underline">
+                      Cookie settings
+                    </button>
+                  )}
                 </div>
               </div>
 

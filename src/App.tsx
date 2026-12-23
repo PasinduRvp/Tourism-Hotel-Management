@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import WhatsAppButton from "./components/WhatsAppButton";
+import CookieBanner from "./components/CookieBanner";
 import Home from "./pages/Home";
 
 // Home stays eager so the landing page has no loading flash; every other route
@@ -23,6 +24,8 @@ const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const CustomizePackage = lazy(() => import("./pages/CustomizePackage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+// PRIVACY POLICY (hidden for now): uncomment to bring it back
+// const Privacy = lazy(() => import("./pages/Privacy"));
 
 const queryClient = new QueryClient();
 
@@ -46,6 +49,7 @@ const App = () => (
           Skip to content
         </a>
         <WhatsAppButton />
+        <CookieBanner />
         <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -61,6 +65,8 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/customize-package" element={<CustomizePackage />} />
+            {/* PRIVACY POLICY (hidden for now): uncomment to bring it back */}
+            {/* <Route path="/privacy" element={<Privacy />} /> */}
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

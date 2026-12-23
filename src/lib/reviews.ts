@@ -1,14 +1,19 @@
 export type Review = {
   name: string;
   country: string;
-  rating: 1 | 2 | 3 | 4 | 5;
   text: string;
   trip?: string;
+  /** Only when the customer actually gave stars (e.g. on Google). Leave out for messages. */
+  rating?: 1 | 2 | 3 | 4 | 5;
+  /** Where the words came from, shown on the card, e.g. 'WhatsApp', 'Email', 'Google'. */
+  source?: string;
 };
 
-// Paste genuine customer reviews here (for example copied from Google), and the
-// homepage carousel goes live with them automatically. Only real reviews belong
-// in this list.
+// Paste genuine customer feedback here, with the customer's permission, and the
+// homepage carousel goes live with it automatically. Only real reviews belong
+// in this list. Example:
+//   { name: 'Nimali P.', country: 'United Kingdom', trip: '14-day tour', source: 'WhatsApp',
+//     text: 'Thank you so much, the whole trip was perfect!' },
 export const REAL_REVIEWS: Review[] = [];
 
 // Your Google Business Profile "write a review" link. While empty, the homepage

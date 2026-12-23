@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BedDouble, CalendarDays, Car, Map as MapIcon, MapPin, Tag, Users } from 'lucide-react';
 import Header from '../Header';
@@ -39,7 +40,10 @@ const lowestRate = (tiers: ReadonlyArray<{ rate: number }>) => Math.min(...tiers
 const PackageLayout = ({ title, tagline, route, days, cities, hero, highlights, itinerary, map, packageName }: Props) => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
-  const openBooking = () => setBookingOpen(true);
+  const openBooking = () => {
+    setBookingOpen(true);
+    trackEvent('book_now_click', { item_name: packageName });
+  };
   const moneyText = useMoneyText();
 
   const vehicleFrom = lowestRate(VEHICLE_TIERS);

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useBotGuard } from "@/hooks/use-bot-guard";
+import { trackEvent } from "@/lib/analytics";
 import CharCount from "../components/CharCount";
 import { useSeo } from "../hooks/use-seo";
 import { GROUP_DISCOUNT_SUMMARY, getGroupDiscount } from "../lib/pricing";
@@ -356,6 +357,7 @@ Please check the customer's email for follow-up.`;
       console.log("🎉 Email process completed successfully!");
 
       setIsSubmitted(true);
+      trackEvent("generate_lead", { method: "email", form: "custom_trip" });
       reset();
       toast({
         title: "Request Submitted via Email!",
@@ -390,6 +392,7 @@ Please check the customer's email for follow-up.`;
       console.log("🎉 WhatsApp process completed successfully!");
 
       setIsSubmitted(true);
+      trackEvent("generate_lead", { method: "whatsapp", form: "custom_trip" });
       reset();
       toast({
         title: "Request Submitted via WhatsApp!",

@@ -92,4 +92,13 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- PRIVACY POLICY (hidden for now): uncomment to bring it back
+  <url>
+    <loc>https://www.ceylonholidaytrip.com/privacy</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  -->
+
 </urlset>

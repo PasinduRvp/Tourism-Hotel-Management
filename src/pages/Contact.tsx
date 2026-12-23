@@ -8,6 +8,7 @@ import { BTN_OUTLINE, BTN_PRIMARY, FIELD } from "../components/shared-ui/styles"
 import { useSeo } from "../hooks/use-seo";
 import { useToast } from "@/hooks/use-toast";
 import { useBotGuard } from "@/hooks/use-bot-guard";
+import { trackEvent } from "@/lib/analytics";
 import CharCount from "../components/CharCount";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", subject: "", message: "" };
@@ -84,6 +85,7 @@ const Contact = () => {
       const whatsappLink = `https://wa.me/447460511586?text=${encodeURIComponent(whatsappMessage)}`;
 
       window.open(whatsappLink, "_blank", "noopener,noreferrer");
+      trackEvent("generate_lead", { method: "whatsapp", form: "contact" });
       setFormData(EMPTY_FORM);
       setIsSubmitted(true);
     } catch (error) {

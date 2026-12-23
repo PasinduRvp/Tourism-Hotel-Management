@@ -7,6 +7,7 @@ import EventEnquiryForm from './EventEnquiryForm';
 import { KeyFacts, type Fact } from './EventBlocks';
 import { ChooseOptionContext } from './choose-option';
 import { useMoneyText } from '../currency/currency-context';
+import { trackEvent } from '@/lib/analytics';
 import { useStickyCta } from '@/hooks/use-sticky-cta';
 import { lowestPrice, type EventPhoto, type EventSummary } from '@/lib/events';
 
@@ -66,7 +67,7 @@ const EventLayout = ({ event, hero, facts, children }: Props) => {
               <h1 className="mt-3 text-4xl sm:text-6xl lg:text-7xl font-bold font-poppins leading-[1.05] max-w-4xl">{event.title}</h1>
               <p className="mt-4 text-lg sm:text-2xl text-white/90 max-w-2xl leading-snug">{event.tagline}</p>
               <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-                <a ref={anchorRef} href="#enquire"
+                <a ref={anchorRef} href="#enquire" onClick={() => trackEvent('book_now_click', { item_name: event.title })}
                   className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#b45309] to-[#dc2626] px-8 py-4 text-lg font-semibold shadow-xl hover:scale-[1.03] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   Book Now
                 </a>
@@ -120,7 +121,7 @@ const EventLayout = ({ event, hero, facts, children }: Props) => {
               <span className="block truncate text-sm text-gray-600 sm:max-w-[16rem]">{event.title}</span>
               <span className="block font-bold text-gray-900">{priceText}</span>
             </p>
-            <a href="#enquire" tabIndex={barVisible ? 0 : -1}
+            <a href="#enquire" tabIndex={barVisible ? 0 : -1} onClick={() => trackEvent('book_now_click', { item_name: event.title })}
               className="shrink-0 rounded-xl sm:rounded-full bg-gradient-to-r from-[#b45309] to-[#dc2626] px-6 py-3 font-semibold text-white shadow">
               Book Now
             </a>

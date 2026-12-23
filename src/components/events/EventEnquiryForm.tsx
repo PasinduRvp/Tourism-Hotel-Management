@@ -6,6 +6,7 @@ import emailjs from '@emailjs/browser';
 import { AlertCircle, CheckCircle, MessageCircle, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useBotGuard } from '@/hooks/use-bot-guard';
+import { trackEvent } from '@/lib/analytics';
 import CharCount from '../CharCount';
 import Money from '../currency/Money';
 import { useMoneyText } from '../currency/currency-context';
@@ -164,6 +165,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
         console.warn('Auto-reply failed, but the enquiry was sent:', replyErr);
       }
       setSent(true);
+      trackEvent('generate_lead', { method: 'email', form: 'event_booking', item_name: event.title });
       reset();
     } catch (err) {
       console.error('EmailJS Error:', err);
@@ -199,6 +201,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
     window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     setSending(null);
     setSent(true);
+    trackEvent('generate_lead', { method: 'whatsapp', form: 'event_booking', item_name: event.title });
     reset();
   };
 

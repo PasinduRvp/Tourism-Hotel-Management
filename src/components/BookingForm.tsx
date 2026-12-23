@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useBotGuard } from '@/hooks/use-bot-guard';
+import { trackEvent } from '@/lib/analytics';
 import CharCount from './CharCount';
 import Money from './currency/Money';
 import {
@@ -427,6 +428,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
       }
 
       setIsSubmitted(true);
+      trackEvent('generate_lead', { method: 'email', form: 'package_booking', item_name: packageName });
       toast({ title: 'Booking Submitted!', description: "Confirmation sent. We'll contact you within 24 hours." });
       reset(); setAppliedPromo(null); setSelectedVehicle('wagon-r'); setSelectedHotel('budget');
     } catch (err) {
@@ -505,6 +507,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
       const waUrl = `https://wa.me/447460511586?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
       setIsSubmitted(true);
+      trackEvent('generate_lead', { method: 'whatsapp', form: 'package_booking', item_name: packageName });
       toast({ title: 'Opening WhatsApp', description: 'Complete your booking via WhatsApp.' });
       reset(); setAppliedPromo(null); setSelectedVehicle('wagon-r'); setSelectedHotel('budget');
     } catch {

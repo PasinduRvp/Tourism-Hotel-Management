@@ -1,6 +1,7 @@
 import { MessageCircle } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { WHATSAPP_URL } from "@/lib/contact";
+import { trackEvent } from "@/lib/analytics";
 
 // Package and event detail pages have their own sticky bar in the same corner,
 // so the floating button stays off them to avoid two overlapping calls to action.
@@ -11,6 +12,7 @@ const WhatsAppButton = () => {
   return (
     <a
       href={WHATSAPP_URL}
+      onClick={() => trackEvent("contact_click", { method: "whatsapp", location: "floating_button" })}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
