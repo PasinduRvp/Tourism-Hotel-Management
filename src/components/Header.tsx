@@ -4,6 +4,8 @@ import { Menu, X, Phone } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/contact";
 import { trackEvent } from "@/lib/analytics";
+import { useFestive } from "./festive/use-festive";
+import { GreetingStrip, SantaHat, StringLights } from "./festive/HeaderDecorations";
 
 const NAV_ITEMS = [
   { label: "Home", to: "/" },
@@ -15,6 +17,7 @@ const NAV_ITEMS = [
 ];
 
 const Header = () => {
+  const { active: festive } = useFestive();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -35,17 +38,21 @@ const Header = () => {
           : "bg-gradient-to-b from-black/30 to-transparent"
       }`}
     >
+      {festive && <GreetingStrip />}
       <nav aria-label="Main" className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link to="/" onClick={closeMenu} className="flex items-center space-x-3 group">
-            <img
-              src="/CHT_LOGO_sm.png"
-              alt=""
-              width={48}
-              height={48}
-              className="w-12 h-12 object-contain group-hover:scale-105 transition-transform"
-            />
+            <span className="relative shrink-0">
+              <img
+                src="/CHT_LOGO_sm.png"
+                alt=""
+                width={48}
+                height={48}
+                className="w-12 h-12 object-contain group-hover:scale-105 transition-transform"
+              />
+              {festive && <SantaHat />}
+            </span>
             <div>
               <span
                 className={`block text-xl font-bold transition-colors ${
@@ -184,6 +191,7 @@ const Header = () => {
           </div>
         </div>
       </nav>
+      {festive && <StringLights />}
     </header>
   );
 };

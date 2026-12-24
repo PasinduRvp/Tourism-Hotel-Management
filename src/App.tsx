@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import WhatsAppButton from "./components/WhatsAppButton";
 import CookieBanner from "./components/CookieBanner";
+import FestiveLayer from "./components/festive/FestiveLayer";
 import Home from "./pages/Home";
 
 // Home stays eager so the landing page has no loading flash; every other route
@@ -50,6 +51,7 @@ const App = () => (
         </a>
         <WhatsAppButton />
         <CookieBanner />
+        <FestiveLayer />
         <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
