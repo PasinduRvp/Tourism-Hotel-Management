@@ -27,7 +27,7 @@ export function useSeo({ title, description, path, image, jsonLd }: SeoOptions) 
 
   useEffect(() => {
     const url = `${SITE}${path}`;
-    const imageUrl = `${SITE}${image ?? "/og-image.jpg"}`;
+    const imageUrl = `${SITE}${image ?? "/og-logo.jpg"}`;
 
     document.title = title;
     trackPageView();
