@@ -1,6 +1,8 @@
+import LogoFirework from './LogoFirework';
+
 // New Year fireworks: a rocket trail rises, flashes, and bursts into streaks
 // that spread, droop and fade. Pure CSS (transform and opacity only), shown
-// inside FestiveLayer's click-through layer on 31 December and 1 January.
+// inside FestiveLayer's click-through layer from 26 December to 2 January.
 
 // [bright core, main colour]: mostly gold, with one soft rose for variety
 const PALETTE: [string, string][] = [
@@ -11,14 +13,15 @@ const PALETTE: [string, string][] = [
 ];
 
 // Fixed layout from a small seeded generator, so it is the same on every
-// render. Slots are ordered so bursts that fire close in time are far apart.
+// render. Slots are ordered so bursts that fire close in time are far apart, and keep
+// to the sides because the logo firework fills the top centre.
 const BURSTS = (() => {
   let seed = 23;
   const rand = () => {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
-  return [14, 62, 36, 86, 50, 24].map((slot, i) => ({
+  return [12, 86, 24, 76, 7, 93].map((slot, i) => ({
     left: (slot + rand() * 6 - 3).toFixed(1),
     top: (14 + rand() * 26).toFixed(1),
     radius: Math.round(78 + rand() * 44),
@@ -35,6 +38,7 @@ const BURSTS = (() => {
 
 const Fireworks = () => (
   <>
+    <LogoFirework />
     <div className="festive-fireworks">
       {BURSTS.map((b, i) => (
         <div
@@ -150,7 +154,8 @@ const Fireworks = () => (
 
       @media (max-width: 639px) {
         .festive-fw:nth-child(n + 4) { display: none; }
-        .festive-fw { scale: 0.72; }
+        /* below the logo, which takes most of the width on phones */
+        .festive-fw { scale: 0.72; translate: 0 40vh; }
       }
     `}</style>
   </>

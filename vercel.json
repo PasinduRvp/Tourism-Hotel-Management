@@ -45,7 +45,7 @@
       ]
     },
     {
-      "source": "/(gallery|events)/(.*)",
+      "source": "/(gallery|events)/(.*)\\.webp",
       "headers": [
         {
           "key": "Cache-Control",

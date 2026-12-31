@@ -10,7 +10,7 @@ const Events = () => {
   useSeo({
     title: 'Events | Yoga Retreats & Adventures in Sri Lanka | Ceylon Holiday Trip',
     description:
-      'A 10-day yoga retreat, one-day yoga and nature programmes, and Belihuloya hiking, camping, jeep safaris and kayaking. Available year-round on dates that suit you.',
+      'Yoga retreats, Ayurveda treatments, Belihuloya hiking, camping and kayaking, plus snorkelling, whale watching, surfing and safaris on the south coast of Sri Lanka.',
     path: '/events',
   });
 
@@ -23,17 +23,17 @@ const Events = () => {
             Events
           </h1>
           <p className="text-xl text-gray-700 mt-4 max-w-2xl mx-auto">
-            Yoga retreats and mountain adventures, run with trusted local partners. Every event is available
-            year-round: tell us your dates and we'll arrange the rest.
+            Yoga, Ayurveda, mountain adventures and days by the sea, run with trusted local partners. Tell us your
+            dates and we'll arrange the rest.
           </p>
         </section>
 
         <section className="container mx-auto px-4 pb-20">
-          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <ul className="flex flex-wrap justify-center gap-8 max-w-6xl mx-auto">
             {EVENTS.map((event) => {
               const from = lowestPrice(event);
               return (
-                <li key={event.slug}>
+                <li key={event.slug} className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.334rem)]">
                   <Link
                     to={event.path}
                     className="group h-full flex flex-col bg-white rounded-2xl border border-amber-200 shadow-lg overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"

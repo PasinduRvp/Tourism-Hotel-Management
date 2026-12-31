@@ -59,23 +59,23 @@ const FlakeDefs = () => (
 );
 
 const FestiveLayer = () => {
-  const { active, newYear, motion, setMotion } = useFestive();
+  const { active, fireworks, santa, motion, setMotion } = useFestive();
   const { pathname } = useLocation();
   if (!active) return null;
 
   // Package and event pages have a sticky booking bar along the bottom on
   // phones and tablets, so the button sits above it there.
   const hasStickyBar = pathname.startsWith('/packages/') || pathname.startsWith('/events/');
-  // On New Year's Eve and New Year's Day, fireworks take the place of the snow.
-  const labels = newYear ? ['Stop fireworks', 'Show fireworks'] : ['Stop snow', 'Let it snow'];
+  // From 26 December to 2 January, fireworks take the place of the snow.
+  const labels = fireworks ? ['Stop fireworks', 'Show fireworks'] : ['Stop snow', 'Let it snow'];
   const label = motion ? labels[0] : labels[1];
-  const iconColour = newYear ? 'text-amber-500' : 'text-sky-600';
+  const iconColour = fireworks ? 'text-amber-500' : 'text-sky-600';
 
   return (
     <>
       {motion && (
         <div className="festive-layer pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
-          {newYear ? (
+          {fireworks ? (
             <Fireworks />
           ) : (
             <>
@@ -108,13 +108,15 @@ const FestiveLayer = () => {
           {/* Santa roams the whole screen: the outer box moves across (and turns
               around off-screen), the middle box glides up and down on its own
               slower rhythm, so the path is a long wave, not a straight line. */}
-          <div className="festive-santa">
-            <div className="festive-santa-y">
-              <div className="festive-santa-bob">
-                <SantaSleigh />
+          {santa && (
+            <div className="festive-santa">
+              <div className="festive-santa-y">
+                <div className="festive-santa-bob">
+                  <SantaSleigh />
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -133,7 +135,7 @@ const FestiveLayer = () => {
           aria-hidden="true"
           className={`relative text-lg leading-none ${motion ? iconColour : 'text-gray-400'}`}
         >
-          {newYear ? '✦' : '❄'}
+          {fireworks ? '✦' : '❄'}
           {!motion && <span className="absolute left-1/2 top-1/2 h-[2px] w-5 -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded bg-gray-500" />}
         </span>
         <span className="sr-only">{label}</span>
@@ -217,21 +219,12 @@ const FestiveLayer = () => {
           to { opacity: 1; }
         }
 
-        /* Header bulbs: the glow breathes softly, the glass itself stays put. */
-        .festive-twinkle { animation: festive-twinkle 2.4s ease-in-out infinite alternate; }
-        @keyframes festive-twinkle {
-          from { opacity: 1; }
-          to { opacity: 0.25; }
-        }
-        [data-festive-motion="off"] .festive-twinkle { animation: none; }
-
         @media (max-width: 639px) {
           .festive-flake:nth-child(n + 17) { display: none; }
           .festive-santa-y { scale: 0.55; transform-origin: left top; }
         }
         @media (prefers-reduced-motion: reduce) {
           .festive-layer, .festive-toggle { display: none !important; }
-          .festive-twinkle { animation: none; }
         }
         @media print {
           .festive-layer, .festive-toggle { display: none !important; }

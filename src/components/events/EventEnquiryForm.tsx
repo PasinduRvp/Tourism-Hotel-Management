@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '@/lib/zod-setup';
+import { phoneSchema } from '@/lib/phone';
 import emailjs from '@emailjs/browser';
 import { AlertCircle, CheckCircle, MessageCircle, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -48,7 +49,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
             .int().min(1, 'At least 1 participant').max(50, 'For more than 50 people, please contact us'),
           name: z.string().min(2, 'Name must be at least 2 characters').max(100),
           email: z.string().email('Please enter a valid email').max(254),
-          phone: z.string().max(30).optional(),
+          phone: phoneSchema,
           message: z.string().max(2000).optional(),
         })
         .superRefine((data, ctx) => {
@@ -102,7 +103,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
     return {
       chosen,
       optionText: `${chosen.group}: ${chosen.name}`,
-      priceText: est ? `$${est.total} (${est.breakdown})` : 'Price on request',
+      priceText: est ? `${chosen.priceFrom ? 'From ' : ''}$${est.total} (${est.breakdown})` : 'Price on request',
     };
   };
 
@@ -118,7 +119,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
         `Preferred date: ${formatDate(data.date)}`,
         `Participants: ${data.people}`,
         `Estimated price: ${priceText}`,
-        `Phone / WhatsApp: ${data.phone?.trim() || 'Not provided'}`,
+        `Phone / WhatsApp: ${data.phone}`,
         '',
         data.message?.trim() || 'No message',
       ].join('\n');
@@ -139,7 +140,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
         cust_name: data.name,
         cust_email: data.email,
         cust_reply_to: data.email,
-        cust_phone: data.phone?.trim() || 'Not provided',
+        cust_phone: data.phone,
         to_name: data.name,
         to_email: data.email,
         customer_name: data.name,
@@ -194,7 +195,7 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
       ``,
       `*Name:* ${data.name}`,
       `*Email:* ${data.email}`,
-      `*Phone:* ${data.phone?.trim() || 'Not provided'}`,
+      `*Phone:* ${data.phone}`,
       ``,
       data.message?.trim() || 'No message',
     ].join('\n');
@@ -246,14 +247,14 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
                 singleGroup ? (
                   opts.map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.name}{o.price !== null ? ` — ${moneyText(o.price)} ${unitLabel(o)}` : ''}
+                      {o.name}{o.price !== null ? ` — ${o.priceFrom ? 'from ' : ''}${moneyText(o.price)} ${unitLabel(o)}` : ''}
                     </option>
                   ))
                 ) : (
                   <optgroup key={group} label={group}>
                     {opts.map((o) => (
                       <option key={o.id} value={o.id}>
-                        {o.name}{o.price !== null ? ` — ${moneyText(o.price)} ${unitLabel(o)}` : ''}
+                        {o.name}{o.price !== null ? ` — ${o.priceFrom ? 'from ' : ''}${moneyText(o.price)} ${unitLabel(o)}` : ''}
                       </option>
                     ))}
                   </optgroup>
@@ -297,9 +298,10 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
 
         <div className="md:col-span-2">
           <label htmlFor={id('phone')} className="block text-sm font-semibold text-gray-700 mb-2">
-            Phone / WhatsApp <span className="font-normal text-gray-600">(optional)</span>
+            Phone / WhatsApp *
           </label>
-          <input {...register('phone')} id={id('phone')} type="tel" maxLength={30} autoComplete="tel" inputMode="tel" className={fieldClass} />
+          <input {...register('phone')} id={id('phone')} type="tel" maxLength={30} autoComplete="tel" inputMode="tel" placeholder="+44 7000 000000" aria-invalid={!!errors.phone} className={`${fieldClass} placeholder:text-gray-400`} />
+          {error(errors.phone?.message)}
         </div>
 
         <div className="md:col-span-2">
@@ -321,11 +323,11 @@ const EventEnquiryForm = ({ event, preselect }: Props) => {
           <p className="text-lg font-bold text-gray-900">Price on request</p>
         ) : estimate ? (
           <p className="text-gray-700">
-            <span className="text-2xl font-extrabold text-[#b45309]"><Money usd={estimate.total} /></span>
+            {option.priceFrom && 'From '}<span className="text-2xl font-extrabold text-[#b45309]"><Money usd={estimate.total} /></span>
             <span className="ml-2 text-sm">{estimate.breakdown}</span>
           </p>
         ) : (
-          <p className="text-gray-700"><Money usd={option.price} /> {unitLabel(option)}. Enter participants for a total.</p>
+          <p className="text-gray-700">{option.priceFrom && 'From '}<Money usd={option.price} /> {unitLabel(option)}. Enter participants for a total.</p>
         )}
         <p className="mt-1 text-xs text-gray-600">We confirm availability and the final price when we reply.</p>
       </div>

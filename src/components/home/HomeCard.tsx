@@ -17,12 +17,13 @@ type Props = {
   text?: string;
   price?: ReactNode;
   action?: string;
+  tabIndex?: number;
 } & ({ to: string; onOpen?: never } | { onOpen: () => void; to?: never });
 
 const cardClass =
   'group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2';
 
-const HomeCard = ({ image, imageAlt, title, eyebrow, badge, meta, text, price, action = 'View details', ...target }: Props) => {
+const HomeCard = ({ image, imageAlt, title, eyebrow, badge, meta, text, price, action = 'View details', tabIndex, ...target }: Props) => {
   const body = (
     <>
       <div className="relative aspect-[4/3] overflow-hidden bg-amber-100">
@@ -61,9 +62,9 @@ const HomeCard = ({ image, imageAlt, title, eyebrow, badge, meta, text, price, a
   );
 
   return 'to' in target && target.to ? (
-    <Link to={target.to} className={cardClass}>{body}</Link>
+    <Link to={target.to} tabIndex={tabIndex} className={cardClass}>{body}</Link>
   ) : (
-    <button type="button" onClick={target.onOpen} className={cardClass}>{body}</button>
+    <button type="button" tabIndex={tabIndex} onClick={target.onOpen} className={cardClass}>{body}</button>
   );
 };
 

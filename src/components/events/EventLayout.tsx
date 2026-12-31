@@ -14,6 +14,8 @@ import { lowestPrice, type EventPhoto, type EventSummary } from '@/lib/events';
 type Props = {
   event: EventSummary;
   hero: EventPhoto;
+  /** CSS object-position, to keep the subject in view on narrow screens. */
+  heroPosition?: string;
   facts: Fact[];
   children: ReactNode;
 };
@@ -24,7 +26,7 @@ const NEXT_STEPS = [
   'Reply to confirm and we arrange everything else.',
 ];
 
-const EventLayout = ({ event, hero, facts, children }: Props) => {
+const EventLayout = ({ event, hero, heroPosition, facts, children }: Props) => {
   const from = lowestPrice(event);
   const moneyText = useMoneyText();
   const priceText = from === null ? 'Price on request' : `From ${moneyText(from)} per person`;
@@ -55,7 +57,7 @@ const EventLayout = ({ event, hero, facts, children }: Props) => {
         <main id="main">
           {/* Hero */}
           <section className="relative flex h-[88svh] min-h-[560px] max-h-[920px] items-end overflow-hidden">
-            <img src={hero.src} alt={hero.alt} className="absolute inset-0 h-full w-full object-cover" />
+            <img src={hero.src} alt={hero.alt} style={{ objectPosition: heroPosition }} className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/30" />
             <div className="relative container mx-auto max-w-6xl px-4 pb-28 sm:pb-32 text-white">
               <Link to="/events" className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1.5 text-sm hover:bg-white/25 transition-colors">
@@ -73,7 +75,7 @@ const EventLayout = ({ event, hero, facts, children }: Props) => {
                 </a>
                 <p className="text-lg font-semibold">
                   {priceText}
-                  <span className="block text-sm font-normal text-white/80">Dates on request · available year-round</span>
+                  <span className="block text-sm font-normal text-white/80">Dates on request · {event.season ?? 'available year-round'}</span>
                 </p>
               </div>
             </div>

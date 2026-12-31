@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import AutoRow from "../components/AutoRow";
 import PageHero from "../components/shared-ui/PageHero";
 import { Section } from "../components/events/EventBlocks";
 import { useSeo } from "../hooks/use-seo";
@@ -36,7 +37,7 @@ const GALLERY_IMAGES: GalleryImage[] = [
   },
   {
     id: 2,
-    src: "/gallery/pexels-13410061.webp",
+    src: "/gallery/elephant-family.webp",
     alt: "Elephant Safari",
     category: "wildlife",
     featured: true,
@@ -132,6 +133,168 @@ const GALLERY_IMAGES: GalleryImage[] = [
     featured: true,
     description:
       "Five of the world's seven sea turtle species nest on these shores. Reefs at Hikkaduwa and Pigeon Island put green turtles, parrotfish and hard coral within snorkelling distance of the beach, with wreck dives further out.",
+  },
+  {
+    id: 13,
+    src: "/gallery/sambar-deer.webp",
+    alt: "Sambar Deer, Horton Plains",
+    category: "wildlife",
+    featured: true,
+    description:
+      "Sambar graze the misty grassland of Horton Plains, more than 2,000 metres above sea level. Come early in the morning, when the light is soft and the deer are closest to the road.",
+  },
+  {
+    id: 14,
+    src: "/gallery/golden-beach.webp",
+    alt: "Golden Beach from Above",
+    category: "beaches",
+    featured: true,
+    description:
+      "Seen from the air, palms line the golden sand and dark reef patches show through clear green water. The south coast is at its calmest from December to April.",
+  },
+  {
+    id: 15,
+    src: "/gallery/sigiriya-gardens.webp",
+    alt: "Sigiriya Gardens",
+    category: "culture",
+    featured: false,
+    description:
+      "The path to the rock runs straight through royal water gardens laid out in the 5th century. Arrive early to walk them in the cool before the climb.",
+  },
+  {
+    id: 16,
+    src: "/gallery/sea-turtle.webp",
+    alt: "Sea Turtle",
+    category: "wildlife",
+    featured: false,
+    description:
+      "Turtles feed on the shallow reefs along the south coast, sometimes only a few metres from the sand. Keep your distance, never touch them, and let them swim past.",
+  },
+  {
+    id: 17,
+    src: "/gallery/nine-arches-stone.webp",
+    alt: "Below the Nine Arches",
+    category: "adventure",
+    featured: false,
+    description:
+      "From the valley floor near Ella, the stone arches tower over the garden plants and forest. The short walk down is worth it for this quieter view.",
+  },
+  {
+    id: 18,
+    src: "/gallery/galle-lighthouse.webp",
+    alt: "Galle Lighthouse",
+    category: "culture",
+    featured: false,
+    description:
+      "The white lighthouse stands among palms on the ramparts of Galle Fort. Walk the old walls towards it in the evening, when the heat fades and the sea turns gold.",
+  },
+  {
+    id: 19,
+    src: "/gallery/horton-plains.webp",
+    alt: "Horton Plains",
+    category: "nature",
+    featured: false,
+    description:
+      "Streams wind through open grassland and wind-bent trees on this high plateau. The loop walk passes Baker's Falls and the great drop at World's End.",
+  },
+  {
+    id: 20,
+    src: "/gallery/palm-swing.webp",
+    alt: "Palm Swing at Sunset",
+    category: "beaches",
+    featured: false,
+    description:
+      "Rope swings hang from leaning palms along the beaches near Unawatuna. At sunset they are the most photographed spot on the sand.",
+  },
+  {
+    id: 21,
+    src: "/gallery/sri-pada-sunrise.webp",
+    alt: "Adam's Peak",
+    category: "nature",
+    featured: false,
+    description:
+      "Sri Pada rises like a pyramid above the tea country. Pilgrims of several faiths climb thousands of steps through the night to reach the top for sunrise.",
+  },
+  {
+    id: 22,
+    src: "/gallery/whale-watching.webp",
+    alt: "Whale Watching",
+    category: "wildlife",
+    featured: false,
+    description:
+      "Boats leave Mirissa early to look for whales offshore. When one dives, its tail lifts clear of the water for a few seconds and then it is gone.",
+  },
+  {
+    id: 23,
+    src: "/gallery/galle-fort-above.webp",
+    alt: "Galle Fort from Above",
+    category: "culture",
+    featured: false,
+    description:
+      "The lighthouse, the ramparts and the red-roofed old town sit together on a small headland. The whole fort is easy to explore on foot in an afternoon.",
+  },
+  {
+    id: 24,
+    src: "/gallery/ella-gap.webp",
+    alt: "Ella Gap",
+    category: "adventure",
+    featured: false,
+    description:
+      "The hills open up at Ella, with a long view down the valley to the plains. Little Adam's Peak and Ella Rock are both walks you can finish before lunch.",
+  },
+  {
+    id: 25,
+    src: "/gallery/tangalle-coast.webp",
+    alt: "Tangalle Coast",
+    category: "beaches",
+    featured: false,
+    description:
+      "Rocky points and small sandy coves line the shore around Tangalle. It is quieter than the beaches further west, with room to have a stretch to yourself.",
+  },
+  {
+    id: 26,
+    src: "/gallery/hummanaya-blowhole.webp",
+    alt: "Hummanaya Blowhole",
+    category: "nature",
+    featured: false,
+    description:
+      "Waves push into a gap in the cliffs and burst high into the air. The blowhole is strongest when the sea is rough, and you can watch safely from behind the railings.",
+  },
+  {
+    id: 27,
+    src: "/gallery/hill-sunrise.webp",
+    alt: "Sunrise in the Hills",
+    category: "adventure",
+    featured: false,
+    description:
+      "Start in the dark, reach the ridge at first light, and watch the hills appear one behind another. Bring a jacket, because the hill country is cold before sunrise.",
+  },
+  {
+    id: 28,
+    src: "/gallery/adisham.webp",
+    alt: "Adisham Bungalow",
+    category: "culture",
+    featured: false,
+    description:
+      "This stone country house near Haputale was built in the 1930s in an English style. It is now a monastery with rose gardens, and the monks sell home-made jams.",
+  },
+  {
+    id: 29,
+    src: "/gallery/ella-mist.webp",
+    alt: "Misty Highlands",
+    category: "nature",
+    featured: false,
+    description:
+      "Cloud drifts across the forested slopes of the hill country for much of the year. The view can vanish and return within minutes.",
+  },
+  {
+    id: 30,
+    src: "/gallery/purple-sunset.webp",
+    alt: "Purple Sunset",
+    category: "beaches",
+    featured: false,
+    description:
+      "Some evenings the whole sky turns pink and violet before the sun drops into the sea. Find a palm to sit under and stay until the colour fades.",
   },
 ];
 
@@ -282,11 +445,18 @@ const Gallery = () => {
         />
 
         <Section eyebrow="Featured moments" title="Highlights from the island" tone="sand">
-          <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
-            {FEATURED.map((image, i) => (
-              <li key={image.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-[31%]">
+          <AutoRow
+            count={FEATURED.length}
+            label="Featured photos"
+            itemClass="w-72 sm:w-96"
+            fade="from-[#faf6ef]"
+            paused={viewer !== null}
+            render={(i, isCopy) => {
+              const image = FEATURED[i];
+              return (
                 <button
                   type="button"
+                  tabIndex={isCopy ? -1 : undefined}
                   onClick={() => setViewer({ list: FEATURED, index: i })}
                   aria-label={`Open photo: ${image.alt}`}
                   className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2"
@@ -303,16 +473,16 @@ const Gallery = () => {
                     <span className="block text-xs uppercase tracking-wider text-amber-200">{image.category}</span>
                   </span>
                 </button>
-              </li>
-            ))}
-          </ul>
+              );
+            }}
+          />
         </Section>
 
         <Section eyebrow="All photos" title="Browse by theme">
           <div
             role="group"
             aria-label="Filter photos by theme"
-            className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0"
+            className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0"
           >
             {CATEGORIES.map((category) => {
               const active = selectedCategory === category.id;

@@ -55,8 +55,8 @@ const Privacy = () => {
             <p>We only collect what you choose to send us, plus anonymous usage information if you allow analytics cookies:</p>
             <List
               items={[
-                <><strong>Booking, event and trip-planning forms:</strong> your name, email address, phone number if given, country, preferred dates, number of travellers, the package or event options you pick, any promo code and your message.</>,
-                <><strong>Contact form:</strong> your name, email address, phone number if given, subject and message.</>,
+                <><strong>Booking, event and trip-planning forms:</strong> your name, email address, phone number, country, preferred dates, number of travellers, the package or event options you pick, any promo code and your message.</>,
+                <><strong>Contact form:</strong> your name, email address, phone number, subject and message.</>,
                 <><strong>Analytics (only if you accept):</strong> which pages you visit, roughly where you are (country or city), your device and browser type, and actions such as pressing Book Now. This is collected by Google Analytics and is not linked to your name.</>,
               ]}
             />

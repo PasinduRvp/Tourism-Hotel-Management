@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '@/lib/zod-setup';
+import { phoneSchema } from '@/lib/phone';
 import emailjs from '@emailjs/browser';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -34,7 +35,7 @@ const formatTravelDate = (iso: string) =>
 const bookingSchema = z.object({
   name:       z.string().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
   email:      z.string().email('Please enter a valid email').max(254, 'Email is too long'),
-  phone:      z.string().max(30, 'Phone number is too long').optional(),
+  phone:      phoneSchema,
   startDate:  z.string().min(1, 'Please choose your preferred start date')
                 .refine(d => d >= todayIso(), 'Start date cannot be in the past'),
   country:    z.string().min(1, 'Please select your country'),
@@ -376,12 +377,12 @@ const BookingForm: React.FC<BookingFormProps> = ({
       booking_country:      country.name,
       booking_country_flag: country.flag,
       travel_date:          formatTravelDate(data.startDate),
-      cust_phone:           data.phone?.trim() || 'Not provided',
+      cust_phone:           data.phone,
       // Start date and phone are repeated inside the message so they reach
       // the inbox even if the EmailJS template has no variable for them.
       booking_message: [
         `Preferred start date: ${formatTravelDate(data.startDate)}`,
-        `Phone / WhatsApp: ${data.phone?.trim() || 'Not provided'}`,
+        `Phone / WhatsApp: ${data.phone}`,
         `Discount applied: ${discountSummary}`,
         '',
         data.message?.trim() || 'No special requests',
@@ -493,7 +494,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
         `*👤 Customer:*`,
         `Name:       ${data.name}`,
         `Email:      ${data.email}`,
-        `Phone:      ${data.phone?.trim() || 'Not provided'}`,
+        `Phone:      ${data.phone}`,
         `Country:    ${country.flag} ${country.name}`,
         `Passengers: ${data.passengers}`,
         ``,
@@ -853,7 +854,7 @@ const BookingForm: React.FC<BookingFormProps> = ({
             {/* ════ Phone ════ */}
             <div>
               <label htmlFor="booking-phone" className="block text-sm font-semibold text-gray-700 mb-2">
-                Phone / WhatsApp <span className="font-normal text-gray-600">(optional)</span>
+                Phone / WhatsApp *
               </label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3.5 w-5 h-5 text-gray-400" />

@@ -9,6 +9,7 @@ import { useSeo } from "../hooks/use-seo";
 import { useToast } from "@/hooks/use-toast";
 import { useBotGuard } from "@/hooks/use-bot-guard";
 import { trackEvent } from "@/lib/analytics";
+import { PHONE_HINT, PHONE_PATTERN } from "@/lib/phone";
 import CharCount from "../components/CharCount";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", subject: "", message: "" };
@@ -70,7 +71,7 @@ const Contact = () => {
         "",
         `*Name:* ${formData.name}`,
         `*Email:* ${formData.email}`,
-        `*Phone:* ${formData.phone || "Not provided"}`,
+        `*Phone:* ${formData.phone}`,
         `*Subject:* ${formData.subject}`,
         "",
         "*Message:*",
@@ -125,7 +126,7 @@ const Contact = () => {
     );
   }
 
-  const canSubmit = !isSubmitting && formData.name && formData.email && formData.subject && formData.message;
+  const canSubmit = !isSubmitting && formData.name && formData.email && formData.phone && formData.subject && formData.message;
 
   return (
     <div className="min-h-screen bg-white">
@@ -253,7 +254,7 @@ const Contact = () => {
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <div>
-                    <label htmlFor="phone" className={LABEL}>Phone Number</label>
+                    <label htmlFor="phone" className={LABEL}>Phone / WhatsApp *</label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" aria-hidden="true" />
                       <input
@@ -262,10 +263,13 @@ const Contact = () => {
                         name="phone"
                         maxLength={30}
                         autoComplete="tel"
+                        required
+                        pattern={PHONE_PATTERN}
+                        title={PHONE_HINT}
                         value={formData.phone}
                         onChange={handleChange}
                         className={`${FIELD} pl-11`}
-                        placeholder="+94 XX XXX XXXX"
+                        placeholder="+44 7000 000000"
                       />
                     </div>
                   </div>

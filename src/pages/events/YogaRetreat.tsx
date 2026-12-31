@@ -50,7 +50,8 @@ const YogaRetreat = () => {
   return (
     <EventLayout
       event={YOGA_RETREAT}
-      hero={P.hero}
+      hero={P.banner}
+      heroPosition={P.banner.position}
       facts={[
         { icon: CalendarDays, label: 'Duration', value: '10 days, 9 nights' },
         { icon: MapPin, label: 'Places', value: 'Negombo, Belihuloya, Matara' },

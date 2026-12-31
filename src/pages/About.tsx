@@ -17,7 +17,20 @@ const VALUES = [
   { icon: Globe, title: 'Sustainability', text: "We are committed to protecting Sri Lanka's natural beauty for future generations." },
 ];
 
-const TEAM = [
+type TeamMember = {
+  name: string;
+  role: string;
+  photo: string;
+  photoAlt: string;
+  bio: string;
+  tags: string[];
+  /** Leave out when there is no number to publish. */
+  phone?: { tel: string; display: string };
+  /** False hides the star rating, for someone with no reviews yet. */
+  rated?: boolean;
+};
+
+const TEAM: TeamMember[] = [
   {
     name: 'Mr.S.Pradeep',
     role: 'Founder & CEO',
@@ -44,6 +57,15 @@ const TEAM = [
     bio: 'With excellent communication skills and a naturally warm, inviting approach, Mr. Sanjeewa makes every client feel valued from their very first inquiry. He takes the time to understand each person’s preferences and designs tailor-made itineraries that truly delight and exceed expectations.',
     tags: ['Client Relations', 'Itinerary Specialist'],
     phone: { tel: 'tel:+447735251491', display: '+44 7735 251491' },
+  },
+  {
+    name: 'Dr. Madhuwanthi Thalpehewa',
+    role: 'Ayurveda Medical Practitioner',
+    photo: '/dr-madhuwanthi.webp',
+    photoAlt: 'Dr. Madhuwanthi Thalpehewa, Ayurveda medical practitioner',
+    bio: 'Dr. Madhuwanthi holds a Bachelor of Ayurvedic Medicine degree from the University of Colombo and has five years of professional experience. She offers personal consultations, traditional herbal oil therapies and wellness guidance, with care shaped around each guest\'s individual needs.',
+    tags: ['Ayurvedic Consultations', 'Herbal Oil Therapies', 'Wellness Guidance'],
+    rated: false,
   },
 ];
 
@@ -122,7 +144,7 @@ const About = () => {
           title="The people behind your journey"
           intro={<p>The passionate individuals dedicated to making your Sri Lankan journey unforgettable.</p>}
         >
-          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {TEAM.map((member) => (
               <li key={member.name} className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg">
                 <div className="flex flex-1 flex-col items-center p-6 sm:p-8 text-center">
@@ -135,14 +157,16 @@ const About = () => {
                   />
                   <h3 className="mt-5 text-xl font-bold font-poppins text-gray-900">{member.name}</h3>
                   <p className="font-semibold text-[#b45309]">{member.role}</p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <div className="flex">
-                      {RATING_STARS.map((star) => (
-                        <Star key={star} className="h-4 w-4 fill-current text-amber-500" aria-hidden="true" />
-                      ))}
+                  {member.rated !== false && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <div className="flex">
+                        {RATING_STARS.map((star) => (
+                          <Star key={star} className="h-4 w-4 fill-current text-amber-500" aria-hidden="true" />
+                        ))}
+                      </div>
+                      <span className="text-sm text-gray-600">5.0 Rating</span>
                     </div>
-                    <span className="text-sm text-gray-600">5.0 Rating</span>
-                  </div>
+                  )}
                   <p className="mt-4 text-sm leading-relaxed text-gray-600">{member.bio}</p>
                   <ul className="mt-4 flex flex-wrap justify-center gap-2">
                     {member.tags.map((tag) => (
@@ -153,10 +177,12 @@ const About = () => {
                   </ul>
                 </div>
                 <div className="flex flex-col gap-2 border-t border-gray-100 bg-[#faf6ef] px-6 py-4 text-sm text-gray-700 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-5">
-                  <a href={member.phone.tel} className="inline-flex items-center justify-center gap-1.5 hover:text-[#b45309]">
-                    <Phone className="h-4 w-4 text-[#b45309]" aria-hidden="true" />
-                    {member.phone.display}
-                  </a>
+                  {member.phone && (
+                    <a href={member.phone.tel} className="inline-flex items-center justify-center gap-1.5 hover:text-[#b45309]">
+                      <Phone className="h-4 w-4 text-[#b45309]" aria-hidden="true" />
+                      {member.phone.display}
+                    </a>
+                  )}
                   <a href={`mailto:${EMAIL}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 break-all hover:text-[#b45309]">
                     <Mail className="h-4 w-4 shrink-0 text-[#b45309]" aria-hidden="true" />
                     {EMAIL}

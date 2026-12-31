@@ -38,14 +38,14 @@ export const WhyTravelWithUs = () => (
 export const EventsTeaser = () => (
   <Section
     eyebrow="Events"
-    title="Yoga retreats and mountain adventures"
-    intro={<p>Add something special to your trip, or come just for the experience. Every event runs year-round on dates that suit you.</p>}
+    title="Yoga, Ayurveda, mountains and the sea"
+    intro={<p>Add something special to your trip, or come just for the experience. Tell us your dates and we'll arrange the rest.</p>}
   >
-    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <ul className="flex flex-wrap justify-center gap-6">
       {EVENTS.map((event) => {
         const from = lowestPrice(event);
         return (
-          <li key={event.slug}>
+          <li key={event.slug} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
             <HomeCard
               to={event.path}
               image={event.image}

@@ -92,6 +92,20 @@
     <priority>0.8</priority>
   </url>
 
+  <url>
+    <loc>https://www.ceylonholidaytrip.com/events/south-coast-adventures</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://www.ceylonholidaytrip.com/events/ayurveda-wellness</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- PRIVACY POLICY (hidden for now): uncomment to bring it back
   <url>
     <loc>https://www.ceylonholidaytrip.com/privacy</loc>

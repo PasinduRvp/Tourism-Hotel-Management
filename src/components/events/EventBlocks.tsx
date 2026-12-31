@@ -55,13 +55,14 @@ export const KeyFacts = ({ facts }: { facts: Fact[] }) => (
 
 export type Highlight = { title: string; text: string; photo: EventPhoto };
 
-export const Highlights = ({ items }: { items: Highlight[] }) => (
+// square: for landscape photos, which lose too much in the tall card
+export const Highlights = ({ items, square = false }: { items: Highlight[]; square?: boolean }) => (
   <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-6">
     {items.map((h) => (
       <li key={h.title} className="group">
-        <div className="aspect-square sm:aspect-[4/5] overflow-hidden rounded-2xl bg-amber-100">
+        <div className={`aspect-square ${square ? '' : 'sm:aspect-[4/5]'} overflow-hidden rounded-2xl bg-amber-100`}>
           <img
-            src={h.photo.src} alt={h.photo.alt} loading="lazy" decoding="async"
+            src={h.photo.src} alt={h.photo.alt} style={{ objectPosition: h.photo.position }} loading="lazy" decoding="async"
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         </div>
@@ -156,7 +157,7 @@ export const PhotoGallery = ({ photos }: { photos: EventPhoto[] }) => {
           >
             <button type="button" onClick={() => setOpen(i)} aria-label={`Open photo: ${p.alt}`}
               className="group block h-full w-full overflow-hidden rounded-2xl bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b45309] focus-visible:ring-offset-2">
-              <img src={p.src} alt="" loading="lazy" decoding="async"
+              <img src={p.src} alt="" style={{ objectPosition: p.position }} loading="lazy" decoding="async"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
               {i === shown.length - 1 && photos.length > 1 && (
                 <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-sm font-semibold text-gray-900 shadow">
@@ -196,7 +197,7 @@ export const Timeline = ({ items }: { items: TimelineItem[] }) => (
             {item.children && <div className="mt-4">{item.children}</div>}
           </div>
           {item.photo && (
-            <img src={item.photo.src} alt={item.photo.alt} loading="lazy" decoding="async"
+            <img src={item.photo.src} alt={item.photo.alt} style={{ objectPosition: item.photo.position }} loading="lazy" decoding="async"
               className="w-full h-48 md:h-full max-h-64 object-cover rounded-2xl" />
           )}
         </div>
@@ -270,7 +271,7 @@ export const OptionCards = ({ options, footnote }: { options: EventOption[]; foo
           <li key={o.id} className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm hover:shadow-lg transition-shadow">
             {o.photo && (
               <div className="aspect-[4/3] overflow-hidden bg-amber-100">
-                <img src={o.photo.src} alt={o.photo.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={o.photo.src} alt={o.photo.alt} style={{ objectPosition: o.photo.position }} loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </div>
             )}
             <div className="flex flex-1 flex-col p-5">
@@ -287,6 +288,7 @@ export const OptionCards = ({ options, footnote }: { options: EventOption[]; foo
                     <span className="font-bold text-gray-900">Price on request</span>
                   ) : (
                     <>
+                      {o.priceFrom && <span className="mr-1 text-sm text-gray-600">From</span>}
                       <span className="text-2xl font-extrabold text-gray-900"><Money usd={o.price ?? 0} /></span>
                       <span className="block text-xs text-gray-600">{unitLabel(o)}</span>
                     </>

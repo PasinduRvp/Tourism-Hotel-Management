@@ -18,6 +18,8 @@ const Events = lazy(() => import("./pages/events/Events"));
 const YogaRetreat = lazy(() => import("./pages/events/YogaRetreat"));
 const Pranavya = lazy(() => import("./pages/events/Pranavya"));
 const BelihuloyaAdventures = lazy(() => import("./pages/events/BelihuloyaAdventures"));
+const SouthCoastAdventures = lazy(() => import("./pages/events/SouthCoastAdventures"));
+const AyurvedaWellness = lazy(() => import("./pages/events/AyurvedaWellness"));
 const Package14Days = lazy(() => import("./pages/Package14Days"));
 const Package21Days = lazy(() => import("./pages/Package21Days"));
 const Gallery = lazy(() => import("./pages/Gallery"));
@@ -63,6 +65,8 @@ const App = () => (
             <Route path="/events/yoga-retreat" element={<YogaRetreat />} />
             <Route path="/events/pranavya" element={<Pranavya />} />
             <Route path="/events/belihuloya-adventures" element={<BelihuloyaAdventures />} />
+            <Route path="/events/south-coast-adventures" element={<SouthCoastAdventures />} />
+            <Route path="/events/ayurveda-wellness" element={<AyurvedaWellness />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />

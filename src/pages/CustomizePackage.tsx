@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "@/lib/zod-setup";
+import { phoneSchema } from "@/lib/phone";
 import emailjs from "@emailjs/browser";
 import {
   Calendar,
@@ -43,7 +44,7 @@ const formatTravelDate = (iso: string) =>
 const customizationSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
   email: z.string().email("Please enter a valid email").max(254, "Email is too long"),
-  phone: z.string().max(30, "Phone number is too long").optional(),
+  phone: phoneSchema,
   travelers: z
     .number()
     .min(1, "At least 1 traveler required")
@@ -216,7 +217,7 @@ CUSTOMIZATION DETAILS:
 ━━━━━━━━━━━━━━━━━━━━
 Preferred start date: ${formatTravelDate(data.startDate)}
 Group discount: ${groupDiscountLine(data.travelers)}
-Phone: ${data.phone || "Not provided"}
+Phone: ${data.phone}
 Destinations: ${selectedDestinations}
 Activities: ${selectedActivities}
 Events: ${eventNames(data.events)}
@@ -309,7 +310,7 @@ Special Requests: ${data.specialRequests || "None"}
 *Customer Details:*
 👤 Name: ${data.name}
 📧 Email: ${data.email}
-📞 Phone: ${data.phone || "Not provided"}
+📞 Phone: ${data.phone}
 
 *Trip Preferences:*
 👥 Travelers: ${data.travelers}
@@ -526,7 +527,7 @@ Please check the customer's email for follow-up.`;
 
                 <div>
                   <label htmlFor="custom-phone" className="block text-sm font-medium text-gray-700 mb-2">
-                    Phone Number
+                    Phone / WhatsApp *
                   </label>
                   <input
                     {...register("phone")}
@@ -535,8 +536,13 @@ Please check the customer's email for follow-up.`;
                     autoComplete="tel" inputMode="tel"
                     type="tel"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#d4af37] focus:border-transparent transition-colors bg-white text-gray-900"
-                    placeholder="+1 (555) 123-4567"
+                    placeholder="+44 7000 000000"
                   />
+                  {errors.phone && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.phone.message}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -667,16 +673,16 @@ Please check the customer's email for follow-up.`;
             <div className="bg-white rounded-2xl shadow-lg p-5 sm:p-8 animate-fade-in border border-amber-200">
               <h2 className="text-2xl font-bold text-gray-900 font-poppins">Add an event to your trip</h2>
               <p className="mt-1 mb-6 text-sm text-gray-600">Optional. Pick any that interest you and we'll fit them into your itinerary.</p>
-              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <ul className="flex flex-wrap justify-center gap-4">
                 {EVENTS.map((event) => {
                   const added = !!watchedEvents?.includes(event.slug);
                   const from = lowestPrice(event);
                   return (
                     <li
                       key={event.slug}
-                      className={`flex sm:flex-col overflow-hidden rounded-xl border-2 transition-colors ${added ? "border-[#b45309] bg-amber-50" : "border-gray-200 bg-white"}`}
+                      className={`flex w-full sm:w-[calc(50%-0.5rem)] sm:flex-col overflow-hidden rounded-xl border-2 transition-colors ${added ? "border-[#b45309] bg-amber-50" : "border-gray-200 bg-white"}`}
                     >
-                      <img src={event.image} alt={event.imageAlt} loading="lazy" decoding="async" className="w-28 sm:w-full sm:h-36 shrink-0 object-cover" />
+                      <img src={event.image} alt={event.imageAlt} style={{ objectPosition: event.imagePosition }} loading="lazy" decoding="async" className="w-28 sm:w-full sm:h-36 shrink-0 object-cover" />
                       <div className="flex flex-1 flex-col p-3 sm:p-4">
                         <h3 className="font-bold text-gray-900 leading-snug">{event.title}</h3>
                         <p className="text-xs text-gray-600 mt-0.5">{event.duration}</p>

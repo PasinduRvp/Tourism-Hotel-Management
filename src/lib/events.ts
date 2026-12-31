@@ -7,21 +7,34 @@ const MARKUP_PERCENT = 150;
 export const usdFromUsd = (usd: number) => Math.ceil((usd * MARKUP_PERCENT) / 100);
 export const usdFromLkr = (lkr: number) => Math.ceil((lkr * MARKUP_PERCENT) / (LKR_PER_USD * 100));
 
+// South coast prices are the partner's USD prices plus 25%.
+const SOUTH_COAST_MARGIN_PERCENT = 25;
+export const southCoastPrice = (usd: number) => Math.ceil((usd * (100 + SOUTH_COAST_MARGIN_PERCENT)) / 100);
+
+// SAMPLE PRICE: a placeholder until the partner sends the real one. It shows on
+// the local dev site only; the live site says "Price on request" instead, so no
+// guest is ever quoted an invented price. When the real price arrives, change
+// samplePrice(...) to southCoastPrice(<partner's price in USD>).
+const samplePrice = (usd: number) => (import.meta.env.DEV ? southCoastPrice(usd) : null);
+
 // Photos taken from the partner's PDFs, stored under public/events/<event>/
-export type EventPhoto = { src: string; alt: string };
-const photo = (src: string, alt: string): EventPhoto => ({ src: `/events/${src}.webp`, alt });
+// position: the part to keep in view when a card crops the photo (CSS object-position)
+export type EventPhoto = { src: string; alt: string; position?: string };
+const photo = (src: string, alt: string, position?: string): EventPhoto => ({ src: `/events/${src}.webp`, alt, position });
 
 export const EVENT_PHOTOS = {
+  // banner: a large, sharp photo for the full-width top of the page
   retreat: {
+    banner: { src: '/bbb.webp', alt: 'Waterfall in the forested Sri Lankan hills', position: '50% 30%' } as EventPhoto,
     hero: photo('yoga-retreat/adams-peak-sunrise', 'Sunrise over Sri Pada (Adam\'s Peak) above the clouds'),
     massage: photo('yoga-retreat/ayurvedic-massage', 'Ayurvedic oil massage'),
     negombo: photo('yoga-retreat/negombo-beach', 'Waves on the beach at Negombo'),
     palms: photo('yoga-retreat/palm-sunset', 'Palm trees at sunset'),
-    pavilion: photo('yoga-retreat/yoga-pavilion', 'Yoga in an open pavilion facing the mountains'),
+    pavilion: photo('pranavya/mountain-view', 'Looking out over the Belihuloya mountains', '88% 50%'),
     falls: photo('yoga-retreat/bambarakanda-falls', 'Bambarakanda waterfall'),
     sriPada: photo('yoga-retreat/sri-pada-night', 'The lit path up Sri Pada at night'),
     temple: photo('yoga-retreat/temple-buddha', 'Buddha statue at an ancient temple'),
-    matara: photo('yoga-retreat/matara-beach', 'Paravi Duwa temple island on Matara beach'),
+    matara: { src: '/package images/sun.jpg', alt: 'Purple sunset over a palm-lined beach' },
     sunset: photo('yoga-retreat/beach-sunset', 'Sunset over the southern coast'),
   },
   pranavya: {
@@ -42,6 +55,26 @@ export const EVENT_PHOTOS = {
     kayaking: photo('belihuloya/reservoir-dusk', 'Samanalawawa reservoir at dusk'),
     stays: photo('belihuloya/pine-forest', 'Tall pine forest'),
   },
+  southCoast: {
+    banner: { src: '/b.webp', alt: 'Aerial view of a sandy cove and rocky shore', position: '50% 60%' } as EventPhoto,
+    hero: photo('south-coast/turtle-reef', 'Sea turtle swimming over a shallow reef'),
+    turtleSun: photo('south-coast/turtle-sunlight', 'Sea turtle rising through rays of sunlight'),
+    turtleClose: photo('south-coast/turtle-close', 'Close view of a sea turtle in clear water'),
+    whale: photo('south-coast/whale-tail', 'Watching a whale\'s tail rise from the sea', '100% 20%'),
+    surf: photo('south-coast/surf-lesson', 'Surf lesson on the sand beside a row of surfboards'),
+    elephants: photo('south-coast/udawalawe-elephants', 'Elephant and calf dust-bathing at Udawalawe'),
+    palmRoad: photo('south-coast/palm-road', 'Road lined with tall coconut palms'),
+  },
+  // Cropped so that no patient's face is shown
+  ayurveda: {
+    hero: photo('ayurveda/consultation', 'Dr. Madhuwanthi listening with a stethoscope during a consultation', '16% 50%'),
+    checkUp: photo('ayurveda/blood-pressure', 'Dr. Madhuwanthi taking a blood pressure reading', '4% 50%'),
+    herbalBowl: photo('ayurveda/herbal-bowl', 'Dr. Madhuwanthi mixing a herbal preparation in a bowl', '75% 50%'),
+    treatment: photo('ayurveda/herbal-treatment', 'Herbal paste being applied to a hand', '70% 50%'),
+    doctorSteam: photo('ayurveda/doctor-steam', 'Dr. Madhuwanthi beside the wooden steam bath', '10% 50%'),
+    steamBath: photo('ayurveda/steam-bath', 'Traditional wooden herbal steam bath', '35% 40%'),
+    table: photo('ayurveda/massage-table', 'Wooden Ayurvedic massage table'),
+  },
 };
 
 export type EventOption = {
@@ -55,6 +88,10 @@ export type EventOption = {
   price: number | null;
   /** person: price x participants. vehicle: price per vehicle of `capacity` people. */
   unit: 'person' | 'vehicle';
+  /** What a 'vehicle' is called on the page. Defaults to jeep. */
+  vehicleName?: 'jeep' | 'boat';
+  /** The price is a starting price, shown as "From $75". */
+  priceFrom?: boolean;
   capacity?: number;
   minPeople?: number;
 };
@@ -68,7 +105,10 @@ export type EventSummary = {
   location: string;
   image: string;
   imageAlt: string;
+  imagePosition?: string;
   ledBy?: string;
+  /** When it runs. Defaults to "available year-round". */
+  season?: string;
   options: EventOption[];
 };
 
@@ -158,6 +198,48 @@ export const BELIHULOYA_ADVENTURES: EventSummary = {
   ],
 };
 
+export const SOUTH_COAST: EventSummary = {
+  slug: 'south-coast-adventures',
+  path: '/events/south-coast-adventures',
+  title: 'South Coast Adventures',
+  tagline: 'Snorkelling, whale watching, surfing, safari and village bike tours',
+  duration: '1.5 hours to a day trip',
+  location: 'Weligama · Mirissa · Polhena · Udawalawe',
+  season: 'sea activities depend on the season',
+  image: EVENT_PHOTOS.southCoast.hero.src,
+  imageAlt: EVENT_PHOTOS.southCoast.hero.alt,
+  options: [
+    { id: 'snorkel-polhena', name: 'Guided snorkelling at Polhena', group: 'Snorkelling', duration: '1.5 hours', detail: 'Guide and equipment included. Transport and meals are not included.', price: southCoastPrice(20), unit: 'person' },
+    { id: 'whales-shared', name: 'Shared boat', group: 'Whale watching', duration: 'About 3.5 hours', detail: 'Join other guests on a boat from Mirissa.', price: southCoastPrice(60), priceFrom: true, unit: 'person' },
+    { id: 'whales-private', name: 'Private speed boat', group: 'Whale watching', duration: 'About 3.5 hours', detail: 'Your own boat, with harbour transfers and breakfast included.', price: southCoastPrice(600), unit: 'vehicle', vehicleName: 'boat', capacity: 6 },
+    { id: 'surf-lesson', name: 'Surfing lesson', group: 'Surfing', detail: 'For first-timers and beginners, in Weligama Bay.', price: samplePrice(20), unit: 'person' }, // SAMPLE PRICE
+    { id: 'surf-session', name: 'Surfing', group: 'Surfing', detail: 'For guests who can already surf. Tell us if you need a board.', price: samplePrice(10), unit: 'person' }, // SAMPLE PRICE
+    { id: 'safari-udawalawe', name: 'Udawalawe National Park safari', group: 'Safari', detail: 'A wildlife safari in a park known for its wild elephants.', price: samplePrice(50), unit: 'person' }, // SAMPLE PRICE
+    { id: 'bike-14', name: '14 km village ride', group: 'Village bike tour', detail: 'The shorter guided route.', price: samplePrice(20), unit: 'person' }, // SAMPLE PRICE
+    { id: 'bike-30', name: '30 km village ride', group: 'Village bike tour', detail: 'The longer guided route, for keen cyclists.', price: samplePrice(32), unit: 'person' }, // SAMPLE PRICE
+  ],
+};
+
+export const AYURVEDA: EventSummary = {
+  slug: 'ayurveda-wellness',
+  path: '/events/ayurveda-wellness',
+  title: 'Ayurveda Wellness',
+  tagline: 'Consultations, herbal oil massage and steam baths with Dr. Madhuwanthi',
+  duration: 'By appointment',
+  location: 'Sri Lanka',
+  season: 'by appointment',
+  image: EVENT_PHOTOS.ayurveda.hero.src,
+  imageAlt: EVENT_PHOTOS.ayurveda.hero.alt,
+  imagePosition: EVENT_PHOTOS.ayurveda.hero.position,
+  ledBy: 'Dr. Madhuwanthi Thalpehewa',
+  options: [
+    { id: 'ayurveda-consultation', name: 'Ayurvedic consultation', group: 'Treatments', detail: 'A one-to-one talk with the doctor about your health and habits.', photo: EVENT_PHOTOS.ayurveda.checkUp, price: samplePrice(20), unit: 'person' }, // SAMPLE PRICE
+    { id: 'ayurveda-massage', name: 'Herbal oil massage', group: 'Treatments', detail: 'A traditional body treatment with herbal oils.', photo: EVENT_PHOTOS.ayurveda.table, price: samplePrice(40), unit: 'person' }, // SAMPLE PRICE
+    { id: 'ayurveda-steam', name: 'Herbal steam bath', group: 'Treatments', detail: 'Lie back in a traditional wooden steam bath.', photo: EVENT_PHOTOS.ayurveda.steamBath, price: samplePrice(30), unit: 'person' }, // SAMPLE PRICE
+    { id: 'ayurveda-plan', name: 'Personal wellness plan', group: 'Treatments', detail: 'Ayurvedic lifestyle guidance to take home with you.', photo: EVENT_PHOTOS.ayurveda.herbalBowl, price: samplePrice(25), unit: 'person' }, // SAMPLE PRICE
+  ],
+};
+
 // Bed & breakfast, per night. null = price on request.
 export const BELIHULOYA_STAYS = [
   {
@@ -189,7 +271,7 @@ export const BELIHULOYA_STAYS = [
   },
 ];
 
-export const EVENTS: EventSummary[] = [YOGA_RETREAT, PRANAVYA, BELIHULOYA_ADVENTURES];
+export const EVENTS: EventSummary[] = [YOGA_RETREAT, PRANAVYA, BELIHULOYA_ADVENTURES, SOUTH_COAST, AYURVEDA];
 
 export const optionsIn = (event: EventSummary, group: string) => event.options.filter((o) => o.group === group);
 
@@ -199,13 +281,13 @@ export const lowestPrice = (event: EventSummary) => {
 };
 
 export const unitLabel = (o: EventOption) =>
-  o.unit === 'vehicle' ? `per jeep (up to ${o.capacity} people)` : 'per person';
+  o.unit === 'vehicle' ? `per ${o.vehicleName ?? 'jeep'} (up to ${o.capacity} people)` : 'per person';
 
 export const estimateTotal = (o: EventOption, people: number) => {
   if (o.price === null || !people) return null;
   if (o.unit === 'vehicle') {
     const vehicles = Math.ceil(people / (o.capacity ?? 1));
-    return { total: vehicles * o.price, breakdown: `${vehicles} jeep${vehicles > 1 ? 's' : ''} × $${o.price}` };
+    return { total: vehicles * o.price, breakdown: `${vehicles} ${o.vehicleName ?? 'jeep'}${vehicles > 1 ? 's' : ''} × $${o.price}` };
   }
   return { total: people * o.price, breakdown: `${people} people × $${o.price}` };
 };

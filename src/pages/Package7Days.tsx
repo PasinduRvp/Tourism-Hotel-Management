@@ -146,15 +146,15 @@ const Package7Days = () => {
       route='Colombo · Sigiriya · Kandy · Galle'
       days={DAYS}
       cities={5}
-      hero={{ src: '/package images/aaaaaa.jpg', alt: 'Sigiriya rock fortress rising above the jungle' }}
+      hero={{ src: '/gallery/pexels-13391116.webp', alt: 'Sigiriya rock fortress rising above the forest' }}
       map={{ src: '/package images/new7.webp', alt: '7-day Cultural Triangle route map' }}
       packageName='Cultural Triangle'
       itinerary={detailedItinerary}
       highlights={[
-        { title: 'Sigiriya Rock Fortress', text: 'Climb at sunrise to King Kasyapa\'s 5th-century summit palace.', photo: { src: '/package images/images (5).jpg', alt: 'The giant lion\'s paws at the foot of Sigiriya' } },
+        { title: 'Sigiriya Rock Fortress', text: 'Climb at sunrise to King Kasyapa\'s 5th-century summit palace.', photo: { src: '/package images/aaaaaa.jpg', alt: 'Sigiriya rock fortress and its gardens' } },
         { title: 'Dambulla Cave Temple', text: 'Five cave sanctuaries holding more than 150 Buddha statues.', photo: { src: '/package images/ss.jpg', alt: 'The golden Buddha above Dambulla cave temple' } },
         { title: 'Temple of the Tooth', text: 'The evening ceremony at Sri Lanka\'s most sacred temple.', photo: { src: '/package images/tf.webp', alt: 'Temple of the Sacred Tooth Relic in Kandy at dusk' } },
-        { title: 'Galle Fort', text: 'Dutch streets, ramparts and sunset by the lighthouse.', photo: { src: '/package images/images (20).jpg', alt: 'A street inside Galle Fort at sunset' } },
+        { title: 'Galle Fort', text: 'Dutch streets, ramparts and sunset by the lighthouse.', photo: { src: '/package images/aaa.jpg', alt: 'Galle lighthouse and palm trees at sunset' } },
       ]}
     />
   );

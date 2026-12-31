@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Camera } from 'lucide-react';
+import AutoRow from './AutoRow';
 import { Lightbox, Section } from './events/EventBlocks';
 import HomeCard, { SeeAllLink } from './home/HomeCard';
 
@@ -11,7 +12,7 @@ const PHOTOS = [
     text: "King Kasyapa built his capital on top of a 200-metre column of rock in the 5th century, guarded by giant lion's paws at the final staircase.",
   },
   {
-    src: '/gallery/pexels-13410061.webp',
+    src: '/gallery/elephant-family.webp',
     title: 'Elephant Safari',
     category: 'Wildlife',
     text: 'Sri Lanka holds the highest density of wild elephants in Asia. In Udawalawe and Minneriya they gather in herds around the reservoirs.',
@@ -58,55 +59,29 @@ const GalleryPreview = () => {
       title="A glimpse of what awaits you"
       intro={<p>Ancient cities, wildlife, tea country and golden beaches. Tap a photo to see it full size.</p>}
     >
-      <div className="gallery-marquee relative -mx-4 sm:mx-0 overflow-hidden">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-16 bg-gradient-to-r from-white to-transparent sm:block" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-16 bg-gradient-to-l from-white to-transparent sm:block" />
-        <div className="gallery-scroller overflow-x-auto snap-x snap-mandatory px-4 sm:px-0 pb-3 pt-1">
-          {/* The list is rendered twice so the scroll can loop seamlessly; the
-              copy is hidden from screen readers and keyboard focus. */}
-          <ul className="gallery-track flex w-max gap-6">
-            {[...PHOTOS, ...PHOTOS].map((photo, i) => {
-              const copy = i >= PHOTOS.length;
-              return (
-                <li
-                  key={`${photo.src}-${i}`}
-                  className="w-72 sm:w-80 shrink-0 snap-start"
-                  aria-hidden={copy || undefined}
-                  {...(copy ? { inert: '' } : {})}
-                >
-                  <HomeCard
-                    onOpen={() => setOpen(i % PHOTOS.length)}
-                    image={photo.src}
-                    imageAlt={photo.title}
-                    meta={[{ icon: Camera, text: photo.category }]}
-                    title={photo.title}
-                    text={photo.text}
-                    action="View photo"
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
+      <AutoRow
+        count={PHOTOS.length}
+        label="Photos of Sri Lanka"
+        itemClass="w-72 sm:w-80"
+        fade="from-white"
+        paused={open !== null}
+        render={(i, isCopy) => {
+          const photo = PHOTOS[i];
+          return (
+            <HomeCard
+              tabIndex={isCopy ? -1 : undefined}
+              onOpen={() => setOpen(i)}
+              image={photo.src}
+              imageAlt={photo.title}
+              meta={[{ icon: Camera, text: photo.category }]}
+              title={photo.title}
+              text={photo.text}
+              action="View photo"
+            />
+          );
+        }}
+      />
       <SeeAllLink to="/gallery">See the full gallery</SeeAllLink>
-      <style>{`
-        /* Larger screens: a slow continuous scroll that pauses on hover or focus.
-           Phones and reduced-motion users get a normal swipeable row instead. */
-        @keyframes gallery-scroll {
-          from { transform: translateX(0); }
-          to { transform: translateX(calc(-50% - 12px)); }
-        }
-        @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
-          .gallery-scroller { overflow: hidden; }
-          .gallery-track { animation: gallery-scroll 45s linear infinite; }
-          .gallery-marquee:hover .gallery-track,
-          .gallery-marquee:focus-within .gallery-track { animation-play-state: paused; }
-        }
-        @media (max-width: 639px), (prefers-reduced-motion: reduce) {
-          .gallery-track li[aria-hidden="true"] { display: none; }
-        }
-      `}</style>
       {open !== null && <Lightbox photos={LIGHTBOX_PHOTOS} index={open} onClose={close} onMove={move} />}
     </Section>
   );
